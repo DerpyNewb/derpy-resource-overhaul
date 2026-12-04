@@ -1832,7 +1832,8 @@ end
 local xP = faction("xP", { human = true })
 local x1 = region("x1", 10000, 0, 400, { coal = 30, iron = 30 }); x1.level = 0; own(xP, x1, true)
 xP.armies = { host(71, { 1, 2, 3 }), host(72, { 1, 2, 3, 4, 5, 6, 7, 8 }, "garrison"),
-              host(73, { 1, 2, 3, 4, 5 }), host(74, { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, "CONVOY") }
+              host(73, { 1, 2, 3, 4, 5 }), host(74, { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, "CONVOY"),
+              host(75, { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, "NWC_CONVOYS"), host(76, { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, "CARAVAN") }
 TURN = 700; DILEMMAS = {}; turn_start(xP)
 only("arsenal"); eq(DILEMMAS[1].character, 73, "the largest army, never a garrison or a convoy")
 eq(DILEMMAS[1].force, 1073, "with its force")
@@ -4568,6 +4569,8 @@ end)()
         a.iface = {is_null_interface=function() return false end, command_queue_index=function() return id end,
             faction=function() return a.owner.iface end, has_general=function() return true end,
             is_armed_citizenry=function() return a.garrison==true end, general_character=function() return ch end,
+            has_garrison_residence=function() return a.dock~=nil end,
+            garrison_residence=function() return {region=function() return a.dock.iface end} end,
             force_type=function() return {key=function() return a.type or "ARMY" end} end,
             unit_list=function() return list(soldiers(a.n)) end}
         forces[id]=a; f.armies[#f.armies+1]=a.iface
@@ -4779,7 +4782,7 @@ end)()
     -- CARAVANS AND CONVOYS CARRY NO RATIONS (Workshop report, 2026-11-06): they live on foreign roads
     -- and Thanquol's schemers and Ogre camps (2026-11-11): CA's own scripts count neither as an army
     -- and any type with CARAVAN in its key (Workshop report, 2026-11-20): Rhox's Marienburg and TORINUBAR caravans
-    for _, kind in ipairs({"CARAVAN","CONVOY","CHAOTIC_PLAN_SCHEMERS","OGRE_CAMP","MAR_CARAVAN","TORINUBAR_CARAVAN"}) do
+    for _, kind in ipairs({"CARAVAN","CONVOY","CHAOTIC_PLAN_SCHEMERS","OGRE_CAMP","MAR_CARAVAN","TORINUBAR_CARAVAN","NWC_CONVOYS"}) do
         d.type=kind
         eq(#F.provision_rows(f.iface),1,kind.." excluded")
         eq(F.provision_need(f.iface,r.iface),fed-1,kind.." asks its settlement for no meal")
@@ -4863,8 +4866,9 @@ end)()
     eq(row.buy,10,"field purchase quote is two meals")
     eq(row.price,100,"field quote exposes actual price")
     local gold=f.iface:treasury()
+    F.state.armies["802"]={f=f.name,goods={},auto=false,short=0}
     F.provisions_turn(f.iface)
-    eq(f.iface:treasury(),gold,"human Auto never buys field rations")
+    eq(f.iface:treasury(),gold,"paused Auto buys no field rations")
     F.provision_action(f.iface,"802","load")
     local mobile=F.state.armies["802"]
     eq(F.provision_total(mobile),10,"manual field purchase fills only two meals")
@@ -4895,6 +4899,30 @@ end)()
     eq(F.provision_total(mobile),5,"AI buys same two meals then eats one")
     eq(f.iface:treasury(),gold-100,"AI pays identical field price")
     F.provisions_turn(f.iface);eq(f.iface:treasury(),gold-100,"AI duplicate owner turn is safe")
+    -- PLAYER AUTO BUYS (2026-12-04): a player's army at sea buys its two meals as a computer faction's does
+    f.human=true;TURN=903;mobile.goods={}
+    gold=f.iface:treasury();F.provisions_turn(f.iface)
+    eq(F.provision_total(mobile),5,"player Auto buys two meals at sea then eats one")
+    eq(f.iface:treasury(),gold-100,"player Auto pays the field price")
+    F.provisions_turn(f.iface);eq(f.iface:treasury(),gold-100,"player Auto buys once a turn")
+    -- DOCKED (2026-12-04): measured in game, a docked Black Ark is at sea with no region and sits in the port's
+    -- garrison. It refills from that settlement, and buys nothing
+    c.r=nil;c.dock=donor
+    row=F.provision_rows(f.iface)[1]
+    eq(row.source and row.source:name(),donor.key,"docked army refills from its port's settlement")
+    eq(row.mobile,false,"docked army is not offered field rations")
+    donor.owner=other
+    row=F.provision_rows(f.iface)[1]
+    eq(row.source,nil,"a port that is not the faction's feeds nothing")
+    donor.owner=owner
+    c.dock=nil
+    eq(F.provision_rows(f.iface)[1].source,nil,"out of port at sea, nothing feeds the army")
+    c.dock=r;TURN=904;mobile.goods={};r.held.grain=200
+    gold=f.iface:treasury();F.provisions_turn(f.iface)
+    eq(F.provision_total(mobile),25,"docked Auto loads five meals from the port after eating")
+    eq(r.held.grain,170,"and the port pays for all six")
+    eq(f.iface:treasury(),gold,"docked Auto spends no gold")
+    c.dock=nil;c.r=r
     f.human=true;c.garrison=true
     local fresh=force(805,20);F.state.army_issued["805"]=nil
     local stock,gold=r.held.grain,f.iface:treasury()
@@ -4964,7 +4992,7 @@ end)()
             region = function() return NULL end, command_queue_index = function() return id + 1 end }
         a.iface = { is_null_interface = function() return false end, command_queue_index = function() return id end,
             faction = function() return owner.iface end, has_general = function() return true end,
-            is_armed_citizenry = function() return false end, general_character = function() return ch end,
+            is_armed_citizenry = function() return false end, general_character = function() return ch end, has_garrison_residence = function() return false end,
             force_type = function() return { key = function() return a.type or "ARMY" end } end,
             unit_list = function() return list(a.units) end }
         forces[id] = a; owner.armies[#owner.armies + 1] = a.iface
@@ -5233,7 +5261,7 @@ end)()
             region = function() return NULL end, command_queue_index = function() return id + 1 end }
         a.iface = { is_null_interface = function() return false end, command_queue_index = function() return id end,
             faction = function() return f.iface end, has_general = function() return true end,
-            is_armed_citizenry = function() return false end, general_character = function() return ch end,
+            is_armed_citizenry = function() return false end, general_character = function() return ch end, has_garrison_residence = function() return false end,
             force_type = function() return { key = function() return "ARMY" end } end,
             unit_list = function() return list(a.units) end }
         forces[id] = a; f.armies[#f.armies + 1] = a.iface
@@ -5362,7 +5390,7 @@ end)()
             region = function() return a.where and a.where.iface or NULL end, command_queue_index = function() return id + 1 end }
         a.iface = { is_null_interface = function() return false end, command_queue_index = function() return id end,
             faction = function() return a.owner.iface end, has_general = function() return true end,
-            is_armed_citizenry = function() return false end, general_character = function() return ch end,
+            is_armed_citizenry = function() return false end, general_character = function() return ch end, has_garrison_residence = function() return false end,
             force_type = function() return { key = function() return "ARMY" end } end,
             unit_list = function() return list(a.units) end }
         forces[id] = a; owner.armies[#owner.armies + 1] = a.iface
@@ -8553,7 +8581,7 @@ end)()
                      character_subtype_key = function() return a.subtype or "wh_main_emp_karl_franz" end }
         a.iface = { is_null_interface = function() return false end, command_queue_index = function() return cqi end,
                     faction = function() return f.iface end, has_general = function() return true end,
-                    is_armed_citizenry = function() return a.garrison == true end, general_character = function() return ch end,
+                    is_armed_citizenry = function() return a.garrison == true end, general_character = function() return ch end, has_garrison_residence = function() return false end,
                     is_set_piece_battle_army = function() return a.setpiece == true end,
                     force_type = function() return { key = function() return a.type or "ARMY" end } end,
                     unit_list = function() return list(soldiers(4)) end }
@@ -9022,7 +9050,7 @@ end)()
                  character_subtype_key = function() return "wh_main_emp_karl_franz" end }
     a.iface = { is_null_interface = function() return false end, command_queue_index = function() return 8801 end,
                 faction = function() return P.iface end, has_general = function() return true end,
-                is_armed_citizenry = function() return false end, general_character = function() return ch end,
+                is_armed_citizenry = function() return false end, general_character = function() return ch end, has_garrison_residence = function() return false end,
                 is_set_piece_battle_army = function() return false end,
                 force_type = function() return { key = function() return "ARMY" end } end,
                 unit_list = function() return list(soldiers(a.n)) end }
@@ -9444,7 +9472,7 @@ end)()
                  region = function() return hr.iface end }
     local army = { is_null_interface = function() return false end, command_queue_index = function() return 9901 end,
         faction = function() return hf.iface end, has_general = function() return true end,
-        is_armed_citizenry = function() return false end, general_character = function() return ch end,
+        is_armed_citizenry = function() return false end, general_character = function() return ch end, has_garrison_residence = function() return false end,
         force_type = function() return { key = function() return "ARMY" end } end,
         unit_list = function() return list(soldiers(20)) end }
     hf.armies = { army }

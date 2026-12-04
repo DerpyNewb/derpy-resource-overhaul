@@ -1407,7 +1407,7 @@ S.PAYIC = "derpy_mr_supic_"   -- a Spending row's icon of the good a supply pays
 -- ONE SENTENCE A LINE (author, 2026-11-01): the rules were one paragraph of fragments on every row.
 -- Each row now says only its own rule.
 S.ARMY_TIP = S.T("An army eats 1 provision a turn for every 4 units and refills in your own settlements.")
-S.ARMY_AUTO = S.T("On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns and never buys rations.")
+S.ARMY_AUTO = S.T("On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead.")
 S.ARMY_BUY = S.T("Buy up to two meals of rations once a turn at 10 gold each.")
 S.ARMY_HUNGER = S.T("After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this.")
 -- HUNGER WEAKENS ARMIES (flows.lua F.hunger_losses, MCT "hunger_men"): the words for the rule the campaign froze

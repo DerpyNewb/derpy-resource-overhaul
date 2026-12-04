@@ -3025,14 +3025,14 @@ function F.recruit_last(fkey)
     return b and b.recruit and b.recruit[cm:model():turn_number() - 1] or nil
 end
 
--- The largest field army that still has room for a unit: never a garrison or a convoy.
+-- The largest field army that still has room for a unit: never a garrison, a convoy or a caravan.
 F.ARMY_MAX = 20
 function F.work_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
         local mf = list:item_at(i)
-        if not mf:is_armed_citizenry() and mf:has_general() and mf:force_type():key() ~= "CONVOY" then
+        if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if n < F.ARMY_MAX and (bn == nil or n > bn or (n == bn and c < bc)) then best, bn, bc = mf, n, c end
         end
@@ -3303,11 +3303,12 @@ end
 F.NO_RATIONS = { CARAVAN = true, CONVOY = true, CHAOTIC_PLAN_SCHEMERS = true, OGRE_CAMP = true }
 
 -- Any force type with CARAVAN in its key as well: mods add their own, such as Rhox's MAR_CARAVAN (Marienburg) and
--- TORINUBAR_CARAVAN (Workshop report, 2026-11-20). A bare word and two arguments: the game's string.find breaks
+-- TORINUBAR_CARAVAN (Workshop report, 2026-11-20), and CONVOY: Convoys of the New World's NWC_CONVOYS (Workshop
+-- report, 2026-12-02). A bare word and two arguments: the game's string.find breaks
 -- the string library for the whole game when given the plain flag.
 function F.no_rations(force)
     local key = force:force_type():key()
-    return F.NO_RATIONS[key] or string.find(key, "CARAVAN") ~= nil
+    return F.NO_RATIONS[key] or string.find(key, "CARAVAN") ~= nil or string.find(key, "CONVOY") ~= nil
 end
 
 function F.eats_unit(u) return not DERPY_MR_FLOWS_NO_MEALS[u:unit_key()] end
@@ -3338,9 +3339,16 @@ end
 
 function F.provision_source(faction, force)
     local ch = force:general_character()
-    if ch:is_at_sea() then return nil, F.T("It cannot refill at sea.") end
-    if not ch:has_region() then return nil, F.T("There is no settlement here to refill from.") end
-    local r = ch:region()
+    local r
+    if ch:is_at_sea() then
+        -- DOCKED IN PORT (Workshop report, 2026-12-04): measured in game, a Black Ark docked at Haichai stays at sea
+        -- with no region, but its force sits in Haichai's garrison.
+        if not force:has_garrison_residence() then return nil, F.T("It cannot refill at sea.") end
+        r = force:garrison_residence():region()
+    else
+        if not ch:has_region() then return nil, F.T("There is no settlement here to refill from.") end
+        r = ch:region()
+    end
     if r:is_null_interface() or r:is_abandoned() or r:owning_faction():name() ~= faction:name() then
         return nil, F.T("This settlement is not yours.")
     end
@@ -3884,7 +3892,9 @@ function F.provisions_turn(faction)
         local b = F.state.armies[row.id]
         if not b then b = F.provision_record(faction, row) end
         if b.done ~= turn then
-            if b.auto and (row.source or not faction:is_human()) then F.provision_refill(faction, row, b, false) end
+            -- With no source, refill buys field rations, and only for a row.mobile army (F.provision_quote). Players' Auto
+            -- buys too since 2026-12-04: a Black Ark or landless horde needed a Buy click every turn (Workshop report).
+            if b.auto then F.provision_refill(faction, row, b, false) end
             local other = not faction:is_human()
             -- HALF RATIONS (MCT, off by default): an army no player controls eats half, rounded up
             local left = (other and rates.ai_half_rations) and math.ceil(row.need / 2) or row.need
@@ -4568,13 +4578,13 @@ function F.event_neighbour(faction)
     return best
 end
 
--- The largest army in the field: never a garrison or a convoy; ties by the general's cqi.
+-- The largest army in the field: never a garrison, a convoy or a caravan; ties by the general's cqi.
 function F.event_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
         local mf = list:item_at(i)
-        if not mf:is_armed_citizenry() and mf:has_general() and mf:force_type():key() ~= "CONVOY" then
+        if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if bn == nil or n > bn or (n == bn and c < bc) then best, bn, bc = mf, n, c end
         end

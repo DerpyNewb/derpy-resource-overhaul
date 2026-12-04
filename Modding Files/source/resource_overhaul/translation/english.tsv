@@ -1465,7 +1465,7 @@ derpy_mr_ui_695ab00526	An army at war with you can take this unguarded shipment 
 derpy_mr_ui_a80e92ea8b	An army has to beat these soldiers to take the shipment.	false
 derpy_mr_ui_565c5dd864	Escort of {1} {2}, {3} to {4}	false
 derpy_mr_ui_50dac4a4c9	An army eats 1 provision a turn for every 4 units and refills in your own settlements.	false
-derpy_mr_ui_a4be6e93f1	On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns and never buys rations.	false
+derpy_mr_ui_a39ed3b43e	On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead.	false
 derpy_mr_ui_505892cc96	Buy up to two meals of rations once a turn at 10 gold each.	false
 derpy_mr_ui_695657aa45	After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this.	false
 derpy_mr_ui_59c101d305	After two missed meals the army's units lose 5% of their strength each turn.\nAfter three they lose 10% and regain none.\nAfter five, one unit deserts each turn.\nOne full meal ends this.	false

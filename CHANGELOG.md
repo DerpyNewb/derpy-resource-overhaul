@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-04
+
+- Black Arks and other fleets docked in one of your ports now refill from it, and Load works there.
+- On Auto, an army at sea or with no settlements now buys up to two meals of rations each turn. Pause Auto to buy by hand.
+
+## 2026-12-02
+
+- Convoys from other mods, such as Convoys of the New World, no longer need supplies or supply lines.
+- New units and event rewards no longer go to a convoy or caravan from another mod.
+
 ## 2026-11-28, second update
 
 - Daemons now need land corrupted by Chaos, and the undead need land with vampiric corruption.

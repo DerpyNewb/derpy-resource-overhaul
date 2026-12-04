@@ -1,0 +1,3 @@
+change	key	english	old_key	old_english
+new	derpy_mr_ui_a39ed3b43e	On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead.		
+removed			derpy_mr_ui_a4be6e93f1	On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns and never buys rations.
