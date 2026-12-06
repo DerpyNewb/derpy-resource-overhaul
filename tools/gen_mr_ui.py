@@ -3895,7 +3895,7 @@ def check_supply_line_mutations():
     """Army supply lines (design 2026-11-08, section 4): settled land and the road to it, each rule broken the way
     somebody would, in the shipped flows script; the flows harness must fail on every one."""
     record = ("    F.state.taken = F.state.taken or {}\n"
-              "    F.state.taken[rk] = not (region:is_abandoned() or taker:is_null_interface())\n"
+              "    F.state.taken[rk] = not (ceded or region:is_abandoned() or taker:is_null_interface())\n"
               "        and { f = taker:name(), at = cm:model():turn_number() } or nil\n")
     early = ("    F.economy_clear(region)\n    F.drop_bundles(region)\n"
              "    local ups = F.state.upgrades and F.state.upgrades[rk]\n    if not ups then return end\n")
@@ -3916,6 +3916,14 @@ def check_supply_line_mutations():
         # supply-lines ledger Task 2 minor: a throw clearing the economy must not skip the record
         ("the capture recorded after the economy is cleared", record + "    F.economy_clear(region)\n",
          "    F.economy_clear(region)\n" + record),
+        ("confederated land recorded as a capture", "not (ceded or region:is_abandoned()",
+         "not (region:is_abandoned()"),
+        ("the previous owner never reaches the capture record",
+         "F.on_region_change(context:region(), context:previous_faction())", "F.on_region_change(context:region())"),
+        ("a confederated faction's upgrade dying with it",
+         "        if ceded and buyer == prev:name() then ups[key], buyer = who, who end\n", ""),
+        ("any capture handing the upgrade over", "if ceded and buyer == prev:name() then",
+         "if buyer == prev:name() then"),
         ("the farthest source first", "        if p.d ~= q.d then return p.d < q.d end\n",
          "        if p.d ~= q.d then return p.d > q.d end\n"),
         ("a tie decided by the list, not the key", "        return p.key < q.key\n", "        return false\n"),

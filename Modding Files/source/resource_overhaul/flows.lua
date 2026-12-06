@@ -3111,13 +3111,15 @@ function F.drop_bundles(region)
     end
 end
 
-function F.on_region_change(region)
+function F.on_region_change(region, prev)
     local rk = region:name()
     -- THE CAPTURE TURN, for F.settled: first, so neither a throw below nor the return a region with no upgrades
-    -- takes can skip it (a missing record reads as settled)
+    -- takes can skip it (a missing record reads as settled). Confederated land is no capture: CA tells the two
+    -- apart the same way (wh3_dlc29_nag_mortarchs.lua).
     local taker = region:owning_faction()
+    local ceded = prev ~= nil and not prev:is_null_interface() and prev:confederation_in_progress()
     F.state.taken = F.state.taken or {}
-    F.state.taken[rk] = not (region:is_abandoned() or taker:is_null_interface())
+    F.state.taken[rk] = not (ceded or region:is_abandoned() or taker:is_null_interface())
         and { f = taker:name(), at = cm:model():turn_number() } or nil
     F.economy_clear(region)
     F.drop_bundles(region)
@@ -3127,6 +3129,7 @@ function F.on_region_change(region)
     local who = (owner and not owner:is_null_interface()) and owner:name() or ""
     for key, buyer in pairs(ups) do
         local w = F.WORK[key]
+        if ceded and buyer == prev:name() then ups[key], buyer = who, who end
         if w then
             if buyer == who then
                 cm:apply_effect_bundle_to_region(w.grant, rk, 0)
@@ -6638,7 +6641,9 @@ function F.init()
     core:add_listener("derpy_mr_flows_escort_pending", "PendingBattle", true,
         function() F.guard(F.on_pending_battle) end, true)
     core:add_listener("derpy_mr_flows_region", "RegionFactionChangeEvent", true,
-        function(context) F.guard(F.on_region_change, context:region()) end, true)
+        function(context)
+            F.guard(function() F.on_region_change(context:region(), context:previous_faction()) end)
+        end, true)
     core:add_listener("derpy_mr_flows_force_created", "MilitaryForceCreated", true,
         function(context)
             local id=context:military_force_created():command_queue_index()

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06
+
+- Settlements you get through confederation can now supply your armies straight away.
+- Settlement upgrades bought by a confederated faction now carry over to you.
+
 ## 2026-12-04
 
 - Black Arks and other fleets docked in one of your ports now refill from it, and Load works there.

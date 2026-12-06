@@ -132,6 +132,7 @@ local function faction(name, opts)
         defensive_allies_with = function(_, o) return (f.defensive or {})[o:name()] == true end,
         is_vassal_of = function(_, o) return f.overlord == o:name() end,
         is_dead = function() return f.dead == true end,
+        confederation_in_progress = function() return f.confed == true end,
         factions_at_war_with = function()
             local ks, t = {}, {}
             for k in pairs(f.war) do ks[#ks + 1] = k end
@@ -993,7 +994,7 @@ do
         DERPY_MR_TERRAIN_ROUTES.queue={{key='stale'}}
         DERPY_MR_TERRAIN_ROUTES.cache={stale=true}
         local epoch = DERPY_MR_TERRAIN_ROUTES.epoch or 0
-        fire(event,{region=function() return rA1.iface end})
+        fire(event,{region=function() return rA1.iface end, previous_faction=function() return NULL end})
         eq(#DERPY_MR_TERRAIN_ROUTES.queue,0,'discard obsolete queued paths')
         -- the map checks its roads again (R.path) and keeps the old line up until then (2026-10-29)
         eq(DERPY_MR_TERRAIN_ROUTES.cache.stale,true,'the old line stays up until its road is checked')
@@ -3438,7 +3439,8 @@ eq(#ERRORS, 0, "no script errors in Restore: " .. table.concat(ERRORS, "; "))
     eq(SAVED.derpy_mr_flows.factions.dP.works.items.item_gromril_armour, 60, "the forged item is kept in the save")
     eq(SAVED.derpy_mr_flows.upgrades.d1.up_gromril, "dP", "and the upgrade")
     -- REVIEW FOCUS 5, A SETTLEMENT CHANGES HANDS: its upgrade works only for its buyer
-    local function changed(r) fire("RegionFactionChangeEvent", { region = function() return r.iface end }) end
+    local function changed(r) fire("RegionFactionChangeEvent", { region = function() return r.iface end,
+        previous_faction = function() return NULL end }) end
     lose(dP, d1); own(enemy, d1); changed(d1)
     eq(BUNDLES.d1.derpy_mr_up_gromril, nil, "captured: the upgrade stops")
     local third = faction("tT", { sc = "wh_main_sc_emp_empire" })
@@ -3467,6 +3469,24 @@ eq(#ERRORS, 0, "no script errors in Restore: " .. table.concat(ERRORS, "; "))
     turn_start(dP)
     eq(F.upgrades_of("e1").up_gromril, nil, "a dead buyer's entries cleared")
     eq(F.upgrades_of("d1").up_gromril, "fP", "a living buyer's kept")
+    -- CONFEDERATION: the absorbed buyer's upgrade works on for the faction that absorbed it, and outlives its buyer
+    local cfP = faction("cfP", { sc = "wh_main_sc_dwf_dwarfs" })
+    cfP.confed = true
+    lose(dP, d1); own(cfP, d1); F.upgrades_of("d1").up_gromril = "cfP"; changed(d1)
+    eq(BUNDLES.d1.derpy_mr_up_gromril, 0, "the absorbed faction's upgrade works")
+    lose(cfP, d1); own(fP, d1)
+    fire("RegionFactionChangeEvent", { region = function() return d1.iface end,
+        previous_faction = function() return cfP.iface end })
+    eq(F.upgrades_of("d1").up_gromril, "fP", "confederated: the upgrade is now the absorber's")
+    eq(BUNDLES.d1.derpy_mr_up_gromril, 0, "and goes on working")
+    cfP.dead = true; turn_start(dP)
+    eq(F.upgrades_of("d1").up_gromril, "fP", "and is kept when the absorbed faction is gone")
+    cfP.confed = false
+    lose(fP, d1); own(cfP, d1); cfP.dead = false
+    fire("RegionFactionChangeEvent", { region = function() return d1.iface end,
+        previous_faction = function() return fP.iface end })
+    eq(F.upgrades_of("d1").up_gromril, "fP", "a capture hands no upgrade over")
+    lose(cfP, d1); own(fP, d1); changed(d1)
     -- REVIEW FOCUS 4, COMPUTER FACTIONS: one purchase on a 20% roll; units straight into the largest
     -- army with room; a reserve keeps their upkeep stock. Called directly: turn start also runs
     -- upkeep and events, which draw goods and use rolls.
@@ -8502,7 +8522,10 @@ end)()
     local ally, e1, e2 = region("s_ally", 20, Y, 1000, {}), region("s_e1", -60, Y, 1000, {}), region("s_e2", -120, Y, 1000, {})
     own(P, old, true); own(A, ally, true); own(X, e1, true); own(X, e2); war(P, X)
     local LAND = { old, new, far, ally, e1, e2 }
-    local function changed(r) fire("RegionFactionChangeEvent", { region = function() return r.iface end }) end
+    local function changed(r, prev)
+        fire("RegionFactionChangeEvent", { region = function() return r.iface end,
+            previous_faction = function() return prev or NULL end })
+    end
     TURN = 8; own(P, new); changed(new)
     TURN = 9; own(P, far); changed(far)
     eq(F.state.taken.s_far.f .. F.state.taken.s_far.at, "slP9", "a capture is recorded with its taker and turn")
@@ -8517,6 +8540,14 @@ end)()
     F.economy_clear = real_clear
     eq(F.state.taken.s_far and F.state.taken.s_far.at, 9, "a throw after the capture keeps its record")
     eq(#ERRORS, n1 + 1, "and the throw is logged"); ERRORS[#ERRORS] = nil
+    local kept, ceding = F.state.taken.s_far, { is_null_interface = function() return false end,
+        confederation_in_progress = function() return true end }
+    F.state.taken.s_far = nil; changed(far, ceding)
+    eq(F.state.taken.s_far, nil, "land that comes by confederation keeps no capture record")
+    ceding.confederation_in_progress = function() return false end
+    changed(far, ceding)
+    eq(F.state.taken.s_far and F.state.taken.s_far.f, "slP", "land taken from a faction not confederating is recorded")
+    F.state.taken.s_far = kept
     TURN = 10
     eq(F.settled(new.iface, "slP"), false, "land taken two turns ago is not settled")
     eq(F.settled(old.iface, "slP"), true, "land with no record of its taking is settled")
