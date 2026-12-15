@@ -2978,6 +2978,14 @@ F.state.rates.escort = true
     local n1 = region("n1", 31000, 0, 400, { coal = 50 }); own(nP, n1, true)
     local n2 = region("n2", 31010, 0, 400, {}); own(nP, n2)
     F.request("nP", "send", "coal", "n2"); eq(last_ship().escort, "", "a race with no template has no escort")
+    -- A RACE WITH NO STORES STILL OWNS SHIPMENTS (Workshop report 2026-12-10: Nagash's Fight did nothing)
+    eq(F.escort_template(faction("gP", { human = true, sc = "wh3_dlc29_sc_nag_undead_legions" }).iface),
+        "wh3_dlc29_nag_host_of_nagash", "Nagash's guards are CA's Host of Nagash")
+    for _, sc in ipairs({ "wh_dlc03_sc_bst_beastmen", "wh3_main_sc_kho_khorne", "wh3_main_sc_nur_nurgle",
+                          "wh3_main_sc_sla_slaanesh", "wh3_main_sc_tze_tzeentch" }) do
+        eq(DERPY_MR_FLOWS_ESCORT_SC[sc], sc, sc .. " guards its shipments with its own template")
+    end
+    eq(DERPY_MR_FLOWS_ESCORT_SC.wh3_main_sc_dae_daemons, nil, "CA ships no Daemons of Chaos template")
     -- Cathay: our own template, CA's tiers
     local cP = faction("cP", { human = true, sc = "wh3_main_sc_cth_cathay" })
     local c1 = region("c1", 32000, 0, 400, { coal = 200 }); own(cP, c1, true)

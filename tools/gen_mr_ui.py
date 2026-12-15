@@ -626,7 +626,11 @@ SELL_RATE = {"provisions": 1, "building": 2, "war": 3, "mounts": 4, "luxuries": 
 # gets ours. A subculture in neither has no escort, and its carts are taken without a fight.
 ESCORT_PER, ESCORT_MIN, ESCORT_MAX, ESCORT_TURNS = 40, 4, 12, 10
 ESCORT_OWN_KEY = "derpy_mr_escort_cth"
-ESCORT_ALIAS = {"wh_main_sc_teb_teb": "wh_main_sc_emp_empire"}
+# A faction that keeps no stores still owns trade shipments, and a road fight needs an escort (Workshop report
+# 2026-12-10: Nagash's Fight did nothing). CA keys Nagash's template by his faction; Daemons of Chaos have none.
+ESCORT_ALIAS = {"wh_main_sc_teb_teb": "wh_main_sc_emp_empire",
+                "wh3_dlc29_sc_nag_undead_legions": "wh3_dlc29_nag_host_of_nagash"}
+NO_ESCORT = {"wh3_main_sc_dae_daemons"}
 ESCORT_OWN_SC = "wh3_main_sc_cth_cathay"
 ESCORT_OWN = (   # (unit, weight, tier): CA's tiers, weighted as its templates are
     ("wh3_main_cth_inf_peasant_spearmen_1", 12, "low"), ("wh3_main_cth_inf_peasant_archers_0", 10, "low"),
@@ -1426,9 +1430,8 @@ def escort_templates():
     import gen_resource_overhaul as G
     tpl = ca_templates()
     scs = {r["subculture"] for r in G.db("factions_tables")[1]}
-    keeps = {sc for sc in scs if not any("_%s_" % t in sc for t in NO_STORES)}   # the rest never ship
-    out = {sc: sc for sc in keeps if sc in tpl}
-    out.update({sc: t for sc, t in ESCORT_ALIAS.items() if sc in keeps})
+    out = {sc: sc for sc in scs if sc in tpl}
+    out.update({sc: t for sc, t in ESCORT_ALIAS.items() if sc in scs})
     out[ESCORT_OWN_SC] = ESCORT_OWN_KEY
     return out
 
@@ -1463,10 +1466,10 @@ def check_escorts():
     import gen_mr_emitter as E
     scs = {r["subculture"] for r in G.db("factions_tables")[1]}
     esc = escort_templates()
-    no_stores = {sc for sc in scs if any("_%s_" % t in sc for t in NO_STORES)}
     homeless = {sc for sc in scs if "_sc_" not in sc or "_pro_sc_" in sc}   # rogue armies, the prologue
-    left = scs - set(esc) - no_stores - homeless
-    assert not left, "subcultures with stores and no escort: %s" % sorted(left)
+    assert NO_ESCORT <= scs and not NO_ESCORT & set(esc), "a stale NO_ESCORT entry: %s" % sorted(NO_ESCORT)
+    left = scs - set(esc) - homeless - NO_ESCORT
+    assert not left, "subcultures that can own a shipment and have no escort: %s" % sorted(left)
     tpl = ca_templates()
     assert len(tpl) >= 40 and all(tpl.values()), "CA's random-army file did not parse"
     for t in set(esc.values()) - {ESCORT_OWN_KEY}:

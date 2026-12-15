@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16
+
+- Fighting road bandits now starts a battle for Nagash, the Beastmen and the daemon factions of Khorne, Nurgle, Slaanesh and Tzeentch.
+- Trade shipments from these factions now travel with an escort, so raiders have to fight it.
+- Road bandits on their land are now their own race instead of Ogres.
+
 ## 2026-12-06
 
 - Settlements you get through confederation can now supply your armies straight away.
