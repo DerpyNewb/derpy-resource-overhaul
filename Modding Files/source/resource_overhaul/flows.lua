@@ -13,6 +13,17 @@
 
 DERPY_MR_FLOWS = DERPY_MR_FLOWS or {}
 local F = DERPY_MR_FLOWS
+
+-- AN ITEM LIVES IN ITS LIST'S MEMORY: item_at hands out a pointer into the list, and once the collector frees the list
+-- the item reads whatever took its place. Measured 2026-12-24: a settlement kept past its list came back as another
+-- faction's, and the Vault crashed a 72-settlement empire. So an item that outlives its list (returned, or put in a table
+-- that is) is taken with F.item, which keeps the list for as long as the item. Every other call returns its own object.
+local HELD = setmetatable({}, { __mode = "k" })
+function F.item(list, i)
+    local x = list:item_at(i)
+    HELD[x] = list
+    return x
+end
 local KIND = DERPY_MR_FLOWS_KIND
 
 -- TRANSLATABLE TEXT (stores_panel.lua S.T, the same rule). F.T is for text only the panel shows. A
@@ -269,7 +280,7 @@ function F.nearest(faction, x, y)
     local best, bd = nil, nil
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         local st = r:settlement()
         if not st:is_null_interface() then
             local dx, dy = st:logical_position_x() - x, st:logical_position_y() - y
@@ -287,7 +298,7 @@ function F.homes(faction, first, x, y)
     if not faction then return out end
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         local st = r:settlement()
         if not st:is_null_interface() and not (first and r:name() == first:name()) then
             local dx, dy = st:logical_position_x() - x, st:logical_position_y() - y
@@ -513,7 +524,7 @@ end
 function F.capital(faction)
     if faction:has_home_region() then return faction:home_region() end
     local rl = faction:region_list()
-    if rl:num_items() > 0 then return rl:item_at(0) end
+    if rl:num_items() > 0 then return F.item(rl, 0) end
     return nil
 end
 
@@ -589,7 +600,7 @@ function F.stock_views(faction)
     local views, provinces = {}, F.provinces(faction)
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then views[#views + 1] = F.stock_view(faction, r, provinces) end
     end
     table.sort(views, function(a, b) return a.region:name() < b.region:name() end)
@@ -2316,7 +2327,7 @@ function F.stocks(faction)
     local out = {}
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then
             local held, _cap, capacity = F.stock(r)
             out[#out + 1] = { region = r, held = held, capacity = capacity }
@@ -2328,7 +2339,7 @@ end
 function F.owned(faction, rkey)
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() and r:name() == rkey then return r end
     end
     return nil
@@ -2339,7 +2350,7 @@ function F.lost(n) return math.ceil(n * F.SEND_LOSS_PCT / 100) end
 -- SEND HERE: the fullest OTHER store of the resource sends the most whose arrival, after the
 -- loss on the road, still fits here beside what is already on the road to it. nil when nothing
 -- would arrive; busy = true when the faction has its full number of shipments on the road.
-function F.send_plan(faction, rkey, stem)
+function F.send_plan(faction, rkey, stem, views)
     if not F.GOOD[stem] then return nil end
     -- Either trade switch stops the cart, as in F.ship: no plan, so Send here greys out and says why.
     if F.stopped(faction:name(), "export", stem) or F.stopped(faction:name(), "import", stem) then return nil end
@@ -2348,7 +2359,7 @@ function F.send_plan(faction, rkey, stem)
     local free = F.free(to, stem) - F.incoming(faction:name(), rkey, stem)
     if free <= 0 then return nil end
     local sources = {}
-    for _, v in ipairs(F.stock_views(faction)) do
+    for _, v in ipairs(views or F.stock_views(faction)) do
         if v.region:name() ~= rkey then sources[#sources + 1] = v end
     end
     local from, available = F.fullest(sources, stem)
@@ -3031,7 +3042,7 @@ function F.work_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
-        local mf = list:item_at(i)
+        local mf = F.item(list, i)
         if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if n < F.ARMY_MAX and (bn == nil or n > bn or (n == bn and c < bc)) then best, bn, bc = mf, n, c end
@@ -3424,7 +3435,7 @@ function F.provision_rows(faction)
     if not rates.army_provisions or not F.uses_stores(faction) or not (rates.ai or faction:is_human()) then return rows end
     local fs = faction:military_force_list()
     for i = 0, fs:num_items() - 1 do
-        local force = fs:item_at(i)
+        local force = F.item(fs, i)
         if F.provision_force(faction, force) then
             local id = tostring(force:command_queue_index())
             local b = F.state.armies and F.state.armies[id]
@@ -3469,7 +3480,7 @@ end
 function F.troops(force)
     local out, units = {}, force:unit_list()
     for i = 0, units:num_items() - 1 do
-        local u = units:item_at(i)
+        local u = F.item(units, i)
         if not F.CHARACTER_CASTES[u:unit_caste()] then
             out[#out + 1] = { unit = u, hp = u:percentage_proportion_of_full_strength() }
         end
@@ -3478,7 +3489,9 @@ function F.troops(force)
 end
 
 -- HUNGER TAKES STRENGTH: `short` missed meals in a row. Every soldier unit loses short or starve percent of its
--- full strength, never below the floor; from `desert` meals the weakest unit leaves (ties by key). The engine
+-- full strength, never below the floor; from `desert` meals the cheapest of the weakest leaves. Weakest is a band of
+-- one starving turn, not a tie: hunger is even, and the engine rounds to whole models (set to 10%, a crew of 32 reads
+-- 9.375 and infantry 10, measured 2026-12-22), so by the lowest reading artillery deserted before the peasants. It
 -- removes the FIRST unit of that key in the army, so of two alike the one that leaves may be the stronger. The
 -- general's own unit never leaves. What it sets is noted for the replenishment bill (F.repl_note), so
 -- the loss is not read as a gain to charge for, or to give back.
@@ -3501,10 +3514,15 @@ function F.hunger_losses(faction, force, short, hits)
         F.repl_note(faction, t.unit, hp)
     end
     if short < H.desert or #troops == 0 then return 0, set end
-    local worst
+    local low, worst = 100, nil
+    for _, t in ipairs(troops) do low = math.min(low, t.hp) end
     for _, t in ipairs(troops) do
-        if not worst or t.hp < worst.hp or (t.hp == worst.hp and t.unit:unit_key() < worst.unit:unit_key()) then
-            worst = t
+        if t.hp <= low + H.starve then
+            t.cost = t.unit:get_unit_custom_battle_cost()
+            if not worst or t.cost < worst.cost or (t.cost == worst.cost and (t.hp < worst.hp
+                or (t.hp == worst.hp and t.unit:unit_key() < worst.unit:unit_key()))) then
+                worst = t
+            end
         end
     end
     cm:remove_unit_from_character(cm:char_lookup_str(force:general_character()), worst.unit:unit_key())
@@ -3646,7 +3664,7 @@ function F.land_turn(faction)
     if land_on(R, faction) then
         local fs = faction:military_force_list()
         for i = 0, fs:num_items() - 1 do
-            local force = fs:item_at(i)
+            local force = F.item(fs, i)
             if force:has_general() and not force:is_armed_citizenry() and not F.no_rations(force) then
                 local groups = {}
                 for _, t in ipairs(F.troops(force)) do
@@ -4586,7 +4604,7 @@ function F.event_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
-        local mf = list:item_at(i)
+        local mf = F.item(list, i)
         if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if bn == nil or n > bn or (n == bn and c < bc) then best, bn, bc = mf, n, c end
@@ -5083,7 +5101,7 @@ function F.provinces(faction)
     local out, keys = {}, {}
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then
             local pk = r:province_name()
             if not out[pk] then
@@ -6327,7 +6345,7 @@ end
 function F.found_slot(region, good)
     local sl = region:settlement():slot_list()
     for i = 0, sl:num_items() - 1 do
-        local s = sl:item_at(i)
+        local s = F.item(sl, i)
         if s:has_building() then
             local b = s:building():name()
             for _, ch in pairs(DERPY_MR_FLOWS_FOUND_CHAIN[good]) do
@@ -6345,7 +6363,7 @@ end
 function F.found_free(region)
     local sl = region:settlement():slot_list()
     for i = 0, sl:num_items() - 1 do
-        local s = sl:item_at(i)
+        local s = F.item(sl, i)
         if s:active() and not s:has_building() and not s:is_working() and s:type() == "secondary" then
             return s
         end

@@ -129,6 +129,26 @@ def main(paths):
     return 1 if bad else 0
 
 
+
+# >>> fast-anything: check_lua_undeclared._blank >>>
+# Uses the verified Rust port. FAST_ANYTHING_DISABLE=1 runs the Python above instead.
+# Undo with:  fast-anything disable check_lua_undeclared._blank
+def _fast_anything_load():
+    import os, sys
+    if os.environ.get("FAST_ANYTHING_DISABLE"):
+        return None
+    lib = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.fast/lib"))
+    if lib not in sys.path:
+        sys.path.append(lib)
+    try:
+        from fa_check_lua_undeclared__blank import _blank
+    except ImportError:
+        return None
+    return _blank
+_blank = _fast_anything_load() or _blank
+del _fast_anything_load
+# <<< fast-anything: check_lua_undeclared._blank <<<
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args and args[0] == "--selftest":

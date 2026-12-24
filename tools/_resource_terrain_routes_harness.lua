@@ -913,6 +913,24 @@ assert(#R.traffic==2 and R.traffic[2].distance==199,'incoming traffic must start
 for tick=1,70 do R.animate() end
 assert(R.traffic[1].active and R.traffic[2].active,'separate lanes must permit simultaneous imports and exports')
 assert(R.traffic[1].stem=='grain' and R.traffic[2].stem=='iron','directional carts must retain their own resources')
+do
+    local kept_flows,off,offered=DERPY_MR_FLOWS,{},nil
+    DERPY_MR_FLOWS={mct=function() return true end,stopped=function(f,dir,stem) return off[f..':'..dir..':'..stem]==true end}
+    R.links=function() return {{key='two_way',from='a',owner='viewer',path=highway,goods=offered}},{} end
+    local out_cart,back_cart=R.traffic[1],R.traffic[2]
+    out_cart.factions,back_cart.factions={'near','far'},{'near','far'}
+    local function stems(goods) offered=goods;R.refresh();return tostring(out_cart.stem)..' '..tostring(back_cart.stem) end
+    assert(stems({{'coal'},{'coal'}})=='grain iron','a cart on the road lost its icon when the goods on offer changed')
+    assert(R.traffic[1]==out_cart and R.traffic[2]==back_cart,'the carts under test were replaced')
+    off['near:import:grain'],off['far:export:grain'],off['near:export:iron'],off['far:import:iron']=true,true,true,true
+    assert(stems({{'coal'},{'coal'}})=='grain iron','a switch for the other direction took a cart\'s icon')
+    off={['near:export:grain']=true}
+    assert(stems({{'grain'},{'coal'}})=='grain iron','cargo already sent lost its icon to a later switch')
+    assert(stems({{'coal'},{'coal'}})=='nil iron','a stopped export kept its icon on the road')
+    off={['near:import:iron']=true}
+    assert(stems({{'coal'},{'coal'}})=='nil nil','a stopped import kept its icon on the road')
+    DERPY_MR_FLOWS=kept_flows
+end
 R.links=function()
     local links={}
     for k=1,10 do

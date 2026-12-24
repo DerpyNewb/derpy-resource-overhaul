@@ -2130,10 +2130,12 @@ DERPY_MR_LOC_KEYS = {
     ["Resources"] = "derpy_mr_ui_ddcf50c292",
     ["Fullest store"] = "derpy_mr_ui_48e74aa3fb",
     ["Click a settlement to see its stores."] = "derpy_mr_ui_2297eadc63",
+    ["Food to spare"] = "derpy_mr_ui_a928b3229d",
     ["Using: {1}"] = "derpy_mr_ui_c1144d49ac",
     ["It eats {1}{2} a turn, {3} for each settlement level."] = "derpy_mr_ui_687ed8c8c3",
     [" provision"] = "derpy_mr_ui_5778290e8e",
     [" provisions"] = "derpy_mr_ui_618357a20a",
+    ["It can spare {1} provisions for an army.\nIt keeps {2} turns of the food it eats and uses."] = "derpy_mr_ui_983f60ba23",
     [" control"] = "derpy_mr_ui_1b770fb1d6",
     [" growth"] = "derpy_mr_ui_88dd130532",
     ["% cost"] = "derpy_mr_ui_10e4f7333e",
@@ -2178,6 +2180,7 @@ DERPY_MR_LOC_KEYS = {
     ["An army eats 1 provision a turn for every 4 units and refills in your own settlements."] = "derpy_mr_ui_50dac4a4c9",
     ["On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead."] = "derpy_mr_ui_a39ed3b43e",
     ["Buy up to two meals of rations once a turn at 10 gold each."] = "derpy_mr_ui_505892cc96",
+    ["This army already carries all the food it can."] = "derpy_mr_ui_8b9f43b33b",
     ["After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this."] = "derpy_mr_ui_695657aa45",
     ["After two missed meals the army's units lose 5% of their strength each turn.\nAfter three they lose 10% and regain none.\nAfter five, one unit deserts each turn.\nOne full meal ends this."] = "derpy_mr_ui_59c101d305",
     ["At home"] = "derpy_mr_ui_b744007f56",
@@ -2322,14 +2325,14 @@ DERPY_MR_LOC_KEYS = {
     ["Choose"] = "derpy_mr_ui_961f2247a2",
     ["Choose the settlement to build it in."] = "derpy_mr_ui_92c6b02e01",
     ["{1} from {2} to {3}.\nIt arrives on turn {4}.\nClick to fly there."] = "derpy_mr_ui_da02954a34",
-    ["Convoy"] = "derpy_mr_ui_c1ca40ce29",
-    ["Resource Vault"] = "derpy_mr_ui_e7b28cadea",
     ["Settlements"] = "derpy_mr_ui_a0ddecb224",
     ["Trade"] = "derpy_mr_ui_5f390d80b2",
     ["Spending"] = "derpy_mr_ui_471cc3b690",
     ["Map"] = "derpy_mr_ui_46f3ea056c",
     ["Workshop"] = "derpy_mr_ui_8e5d9dbc85",
     ["Production"] = "derpy_mr_ui_756d97bb25",
+    ["Convoy"] = "derpy_mr_ui_c1ca40ce29",
+    ["Resource Vault"] = "derpy_mr_ui_e7b28cadea",
     ["Back"] = "derpy_mr_ui_0557fa923d",
     ["Edicts"] = "derpy_mr_ui_57e3c3573c",
     ["Wait {1}"] = "derpy_mr_ui_09937ef678",
@@ -2345,6 +2348,27 @@ DERPY_MR_LOC_KEYS = {
     ["{1}{2}\nClick to fly there."] = "derpy_mr_ui_b73ed59ec2",
     [" (province capital)"] = "derpy_mr_ui_32343d79e8",
     ["Sell surplus"] = "derpy_mr_ui_cb2640295a",
+    ["It eats {1}{2} a turn."] = "derpy_mr_ui_ab75f49bb9",
+    ["Standing in {1}. {2}"] = "derpy_mr_ui_cf560daba3",
+    ["In your own lands"] = "derpy_mr_ui_5237a17a54",
+    ["Upkeep +{1}%"] = "derpy_mr_ui_bf4388d89b",
+    ["From {1}, upkeep +{2}%"] = "derpy_mr_ui_1b1ba64320",
+    ["Supply"] = "derpy_mr_ui_4288e091a8",
+    ["Food carried"] = "derpy_mr_ui_8998f1b123",
+    ["{1} left"] = "derpy_mr_ui_9535c92996",
+    ["On its way"] = "derpy_mr_ui_6c8e8b5b7f",
+    ["None"] = "derpy_mr_ui_6adf97f83a",
+    ["Arrives on turn {1}"] = "derpy_mr_ui_5f3a113b22",
+    ["From {1}"] = "derpy_mr_ui_88616ab9f3",
+    ["It refills to 5 turns of provisions after eating"] = "derpy_mr_ui_5d809fb781",
+    ["Two meals of rations at most, for {1} gold"] = "derpy_mr_ui_67ebe768dd",
+    ["[[col:red]]{1} has no food to spare[[/col]]"] = "derpy_mr_ui_77b4846474",
+    ["Fills the army to 10 turns of provisions from {1}"] = "derpy_mr_ui_03643b4eb2",
+    ["This army cannot load here"] = "derpy_mr_ui_1adfb0326b",
+    ["From {1} in {2}"] = "derpy_mr_ui_b4cdea09db",
+    ["Puts the provisions back into {1} and pauses the refill"] = "derpy_mr_ui_3a64de838c",
+    ["Only in one of your settlements"] = "derpy_mr_ui_236ab1ddd8",
+    ["[[col:red]]{1} in a row[[/col]]"] = "derpy_mr_ui_416293f506",
     ["Provisions\nArmy provisions are switched off in this campaign."] = "derpy_mr_ui_92f2e11c8e",
     ["Provisions\nThis army eats {1} a turn and carries {2} of {3}.\n{4}{5}\n{6}"] = "derpy_mr_ui_9eba32e8c5",
     ["and {1} more"] = "derpy_mr_ui_4f03ad1d6f",
@@ -2678,6 +2702,17 @@ DERPY_MR_LOC_KEYS = {
 
 DERPY_MR_FLOWS = DERPY_MR_FLOWS or {}
 local F = DERPY_MR_FLOWS
+
+-- AN ITEM LIVES IN ITS LIST'S MEMORY: item_at hands out a pointer into the list, and once the collector frees the list
+-- the item reads whatever took its place. Measured 2026-12-24: a settlement kept past its list came back as another
+-- faction's, and the Vault crashed a 72-settlement empire. So an item that outlives its list (returned, or put in a table
+-- that is) is taken with F.item, which keeps the list for as long as the item. Every other call returns its own object.
+local HELD = setmetatable({}, { __mode = "k" })
+function F.item(list, i)
+    local x = list:item_at(i)
+    HELD[x] = list
+    return x
+end
 local KIND = DERPY_MR_FLOWS_KIND
 
 -- TRANSLATABLE TEXT (stores_panel.lua S.T, the same rule). F.T is for text only the panel shows. A
@@ -2934,7 +2969,7 @@ function F.nearest(faction, x, y)
     local best, bd = nil, nil
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         local st = r:settlement()
         if not st:is_null_interface() then
             local dx, dy = st:logical_position_x() - x, st:logical_position_y() - y
@@ -2952,7 +2987,7 @@ function F.homes(faction, first, x, y)
     if not faction then return out end
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         local st = r:settlement()
         if not st:is_null_interface() and not (first and r:name() == first:name()) then
             local dx, dy = st:logical_position_x() - x, st:logical_position_y() - y
@@ -3178,7 +3213,7 @@ end
 function F.capital(faction)
     if faction:has_home_region() then return faction:home_region() end
     local rl = faction:region_list()
-    if rl:num_items() > 0 then return rl:item_at(0) end
+    if rl:num_items() > 0 then return F.item(rl, 0) end
     return nil
 end
 
@@ -3254,7 +3289,7 @@ function F.stock_views(faction)
     local views, provinces = {}, F.provinces(faction)
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then views[#views + 1] = F.stock_view(faction, r, provinces) end
     end
     table.sort(views, function(a, b) return a.region:name() < b.region:name() end)
@@ -4981,7 +5016,7 @@ function F.stocks(faction)
     local out = {}
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then
             local held, _cap, capacity = F.stock(r)
             out[#out + 1] = { region = r, held = held, capacity = capacity }
@@ -4993,7 +5028,7 @@ end
 function F.owned(faction, rkey)
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() and r:name() == rkey then return r end
     end
     return nil
@@ -5004,7 +5039,7 @@ function F.lost(n) return math.ceil(n * F.SEND_LOSS_PCT / 100) end
 -- SEND HERE: the fullest OTHER store of the resource sends the most whose arrival, after the
 -- loss on the road, still fits here beside what is already on the road to it. nil when nothing
 -- would arrive; busy = true when the faction has its full number of shipments on the road.
-function F.send_plan(faction, rkey, stem)
+function F.send_plan(faction, rkey, stem, views)
     if not F.GOOD[stem] then return nil end
     -- Either trade switch stops the cart, as in F.ship: no plan, so Send here greys out and says why.
     if F.stopped(faction:name(), "export", stem) or F.stopped(faction:name(), "import", stem) then return nil end
@@ -5013,7 +5048,7 @@ function F.send_plan(faction, rkey, stem)
     local free = F.free(to, stem) - F.incoming(faction:name(), rkey, stem)
     if free <= 0 then return nil end
     local sources = {}
-    for _, v in ipairs(F.stock_views(faction)) do
+    for _, v in ipairs(views or F.stock_views(faction)) do
         if v.region:name() ~= rkey then sources[#sources + 1] = v end
     end
     local from, available = F.fullest(sources, stem)
@@ -5696,7 +5731,7 @@ function F.work_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
-        local mf = list:item_at(i)
+        local mf = F.item(list, i)
         if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if n < F.ARMY_MAX and (bn == nil or n > bn or (n == bn and c < bc)) then best, bn, bc = mf, n, c end
@@ -6089,7 +6124,7 @@ function F.provision_rows(faction)
     if not rates.army_provisions or not F.uses_stores(faction) or not (rates.ai or faction:is_human()) then return rows end
     local fs = faction:military_force_list()
     for i = 0, fs:num_items() - 1 do
-        local force = fs:item_at(i)
+        local force = F.item(fs, i)
         if F.provision_force(faction, force) then
             local id = tostring(force:command_queue_index())
             local b = F.state.armies and F.state.armies[id]
@@ -6134,7 +6169,7 @@ end
 function F.troops(force)
     local out, units = {}, force:unit_list()
     for i = 0, units:num_items() - 1 do
-        local u = units:item_at(i)
+        local u = F.item(units, i)
         if not F.CHARACTER_CASTES[u:unit_caste()] then
             out[#out + 1] = { unit = u, hp = u:percentage_proportion_of_full_strength() }
         end
@@ -6143,7 +6178,9 @@ function F.troops(force)
 end
 
 -- HUNGER TAKES STRENGTH: `short` missed meals in a row. Every soldier unit loses short or starve percent of its
--- full strength, never below the floor; from `desert` meals the weakest unit leaves (ties by key). The engine
+-- full strength, never below the floor; from `desert` meals the cheapest of the weakest leaves. Weakest is a band of
+-- one starving turn, not a tie: hunger is even, and the engine rounds to whole models (set to 10%, a crew of 32 reads
+-- 9.375 and infantry 10, measured 2026-12-22), so by the lowest reading artillery deserted before the peasants. It
 -- removes the FIRST unit of that key in the army, so of two alike the one that leaves may be the stronger. The
 -- general's own unit never leaves. What it sets is noted for the replenishment bill (F.repl_note), so
 -- the loss is not read as a gain to charge for, or to give back.
@@ -6166,10 +6203,15 @@ function F.hunger_losses(faction, force, short, hits)
         F.repl_note(faction, t.unit, hp)
     end
     if short < H.desert or #troops == 0 then return 0, set end
-    local worst
+    local low, worst = 100, nil
+    for _, t in ipairs(troops) do low = math.min(low, t.hp) end
     for _, t in ipairs(troops) do
-        if not worst or t.hp < worst.hp or (t.hp == worst.hp and t.unit:unit_key() < worst.unit:unit_key()) then
-            worst = t
+        if t.hp <= low + H.starve then
+            t.cost = t.unit:get_unit_custom_battle_cost()
+            if not worst or t.cost < worst.cost or (t.cost == worst.cost and (t.hp < worst.hp
+                or (t.hp == worst.hp and t.unit:unit_key() < worst.unit:unit_key()))) then
+                worst = t
+            end
         end
     end
     cm:remove_unit_from_character(cm:char_lookup_str(force:general_character()), worst.unit:unit_key())
@@ -6311,7 +6353,7 @@ function F.land_turn(faction)
     if land_on(R, faction) then
         local fs = faction:military_force_list()
         for i = 0, fs:num_items() - 1 do
-            local force = fs:item_at(i)
+            local force = F.item(fs, i)
             if force:has_general() and not force:is_armed_citizenry() and not F.no_rations(force) then
                 local groups = {}
                 for _, t in ipairs(F.troops(force)) do
@@ -7251,7 +7293,7 @@ function F.event_army(faction)
     local best, bn, bc = nil, nil, nil
     local list = faction:military_force_list()
     for i = 0, list:num_items() - 1 do
-        local mf = list:item_at(i)
+        local mf = F.item(list, i)
         if not mf:is_armed_citizenry() and mf:has_general() and not F.no_rations(mf) then
             local n, c = mf:unit_list():num_items(), mf:general_character():command_queue_index()
             if bn == nil or n > bn or (n == bn and c < bc) then best, bn, bc = mf, n, c end
@@ -7748,7 +7790,7 @@ function F.provinces(faction)
     local out, keys = {}, {}
     local rl = faction:region_list()
     for i = 0, rl:num_items() - 1 do
-        local r = rl:item_at(i)
+        local r = F.item(rl, i)
         if not r:is_null_interface() then
             local pk = r:province_name()
             if not out[pk] then
@@ -8992,7 +9034,7 @@ end
 function F.found_slot(region, good)
     local sl = region:settlement():slot_list()
     for i = 0, sl:num_items() - 1 do
-        local s = sl:item_at(i)
+        local s = F.item(sl, i)
         if s:has_building() then
             local b = s:building():name()
             for _, ch in pairs(DERPY_MR_FLOWS_FOUND_CHAIN[good]) do
@@ -9010,7 +9052,7 @@ end
 function F.found_free(region)
     local sl = region:settlement():slot_list()
     for i = 0, sl:num_items() - 1 do
-        local s = sl:item_at(i)
+        local s = F.item(sl, i)
         if s:active() and not s:has_building() and not s:is_working() and s:type() == "secondary" then
             return s
         end

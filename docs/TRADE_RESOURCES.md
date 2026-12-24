@@ -2823,3 +2823,162 @@ Harness: confederated land keeps no record, a capture from a non-confederating o
 
 Seen in game the same day (vanilla IE, `derpy_vfx_min_ie_t1` fixture, bridge and this pack only, one launch per build): the Legion of Azgorh bought Dragon Bone in the Black Fortress through `F.work_grant`, then `cm:force_confederation` gave it to Astragoth. On the live build `c96baec1` the Black Fortress was recorded as Astragoth's capture and not settled, the upgrade went off, and on turn 2 the cleanup deleted it. On `92e50711` there was no record, the settlement was settled, and the upgrade was Astragoth's and on, on turn 1 and still on turn 2. No script errors from the mod. Main `92e50711` uploaded 2026-12-06 18:23 (manifest 4572015345913409375); IEE and Old World unchanged. The published `c96baec1` is kept in `Modding Files/Backup/pre_upload_20261206_resource_overhaul/published_20261204/`.
 
+## 92. The cheapest unit deserts first, and carts keep their icon, 2026-12-22
+
+Three fixes from the Workshop comments of 2026-12-05 to 12-15 on item 3833299348.
+
+**Desertion (SpooNNNeedle).** From the fifth missed meal `F.hunger_losses` removed the unit with the lowest strength, ties by unit key. Hunger is even, so ties are the normal case, and `art` and `cav` sort before `inf`. An exact tie-break by cost would not have been enough, because the engine rounds a unit's strength to whole models. Measured live with `cm:set_unit_hp_to_unary_of_maximum` and `percentage_proportion_of_full_strength`:
+
+| Set to | Infantry | Cannon, Grudge Thrower, Flame Cannon | Gyrocopter | Gyrobomber |
+|---|---|---|---|---|
+| 95% | 95 | 93.75 | 91.667 | 100 |
+| 85% | 85 | 84.375 | 83.333 | 75 |
+| 65% | 65 | 65.625 | 66.667 | 75 |
+| 10% | 10 | 9.375 | 8.333 | 25 |
+
+The deserter is now the cheapest unit (`get_unit_custom_battle_cost`, which the recruit bill already reads) among those within `F.HUNGER.starve` (10 points, one starving turn) of the weakest, then the weaker, then the first by key. A unit further behind than that still leaves first at any cost. Units that desert away from their land (§88) go through the same function. A unit of about four models, such as the Gyrobomber, never loses strength to hunger, because each 10% loss rounds back up. That was so before and is unchanged.
+
+**Cart icons (part of Monolit's report).** `R.refresh` dropped a travelling cart's good as soon as the trade preview no longer offered it, so the cart drove on without an icon until it arrived: 90 of 100 seconds in a simulation of a 100-hex road. The good now stays until arrival unless a trade switch stops it for that seller or buyer. The rest of the report is by design: a road gets one cart each way, and only while goods would move on it. Icons never showing at all is not explained. All 58 goods have land and sea icon scenes, and every effect file has the three quality tiers.
+
+**MCT tooltips (LE22081988).** Vanilla supply lines and Army supply lines called the food switch "Army provisions". They now use its real name, "Carried army provisions".
+
+**Checks.** New flows and route harness tests, each seen failing first. Eight new mutants (one old desertion mutant replaced), and `--pack` exit 0 with 1,012 harness runs, 0 not foreseen. Against the published `2ff90508`, only the flows, route and MCT scripts and the two tooltip rows of `derpy_mr_ui.loc` changed. The IEE and Old World packs have no content change.
+
+**Seen in game** (`derpy_ic_dwf_t1`, bridge, MCT and this pack; Thorgrim with six units added):
+- Twelve missed meals from full strength, on the published build: Cannon, two Warriors, Hammerers, Ironbreakers, Longbeards, Flame Cannon, Grudge Thrower. The Miners, the cheapest, never left. On the new build: two Miners, two Warriors, two Quarrellers, Grudge Thrower, Longbeards.
+- A desertion through a real turn end, which §74 listed as not measured: with four missed meals recorded, turn 2 started at five, one Miners unit left and every other unit stayed.
+- A cart carrying salted fish kept its icon for the 8 seconds watched after the preview changed to whale oil, and lost it when the export was switched off.
+- The one script error in the log is CA's (an unregistered quest battle intervention) and is there on the published build too.
+
+Main `891d02f0`, in `Modpacks/` and the Workshop folder, **not uploaded**. The published packs and the sources before the fix are in `Modding Files/Backup/pre_fix_20261222_resource_overhaul/`. The upload still needs the change note, the translation changes list (two edited rows), the repo sync and its CHANGELOG entry.
+
+Change note:
+
+```
+[list]
+[*]Starving armies now lose their cheapest units first, not artillery and cavalry.
+[*]Trade carts keep their resource icon until they arrive.
+[*]MCT tooltips now name the right setting for turning off army food.
+[/list]
+```
+
+## 93. A second Vault design, the food column and the hidden opener, 2026-12-23
+
+**Panel design (MCT, Display).** `ui_design`: `classic` "Original" (default) or `louie` "Louie04k". The layout follows Louie04k's Resource Vault submod (Workshop 3858208769), worked from its public screenshot; none of its files were copied. The author asked for its brown and gold colours to go, so it uses CA's black ground, red smoke header, bronze frames and red toggle buttons from `ui/skins/default`, which the game swaps for the player's race. It has picture tabs, cards above the list (the three edicts, the Trade tab's figures, an army's supply, food and cart), two-line army rows with wide buttons, and the hint at the foot.
+
+- `gen_mr_ui.py` builds both designs from the same builders: `_skinned()` swaps the module globals in `DESIGN`. The second design's files are the first's with `_v` before the size suffix, and `derpy_mr_stores_tile` is its own. 101 files are written in all.
+- The stores script reads the option each time the Vault opens. `S.restyle` and `S.restyle_army` turn a finished view into cards and two-line rows; everything else asks the layout `L`. An unknown value falls back to `classic`.
+- `make_mr_vault_art.py` draws the four status dots and bar fills. Every other picture is CA's.
+
+**Food to spare.** The Settlements tab has a sixth column with the food an army could take there (`F.provision_spare`), but only while armies carry provisions and the player's race eats.
+
+**Text that did not fit, in both designs.** The game shrinks a text wider than its box, then cuts it with "...". `read_cuf.py` now measures with CA's own fonts, and these were fixed: "No workshop", "+3% healing", "at least 2 turns", "Leadership +4 (movement -5%)", and the two sentences on the Spending tab, which now take the whole row. Three-digit prices on the Original's Workshop tab are still 3px too wide for their box, so they draw slightly smaller.
+
+**The opener was hidden on small screens.** With 1600x900 of UI space (a 720p window at the author's UI Scale) the button beside the top bar sat under CA's minimap frame: it took clicks but only its rim showed. CA's frame has priority 1 and the button had none; it now has 2. The Derpy hub button and the other mods' openers have no priority either and are unchanged.
+
+**Seen in game** (`derpy_ro_supply_cart_t17`, bridge, MCT and this pack; Astragoth, turn 17): the MCT option, every tab of the second design at Medium, and one settlement's and one resource's page, on a build before the last fixes. **Not seen in game**, because the author stopped the in-game checks: the tab names under their icons (they were drawn over them), the text fixes above, the opener's priority, the food column on a race that eats, Small and Large, and the second design's army page.
+
+**Checks.** `--pack` exit 0: 1,030 harness runs, 0 not foreseen, 18 design mutants caught. Against the build of §92 no table row changed; 26 files are new. The suites now build the panel files once and share them (`_BUILT` in `gen_mr_ui.py`), because `_skinned()` swaps module globals and two test threads building at once mixed the designs. Main `96fc5517`, in `Modpacks/` and the Workshop folder, **not uploaded**. IEE and Old World have no content change. The sources and the pack from before are in `Modding Files/Backup/pre_ui_20261223_resource_overhaul/`.
+
+HTML samples of both designs, drawn from the shipped script: `docs/mockups/resource_vault_20261223/index.html`.
+
+Change note, to go with §92's:
+
+```
+[list]
+[*]Added a second look for the Resource Vault, based on Louie04k's submod. Pick it in MCT under Panel design.
+[*]The Settlements tab now shows how much food an army could take from each settlement.
+[*]Fixed the Vault button hiding behind the minimap frame on small screens.
+[*]Fixed long text being cut off in the Vault.
+[/list]
+```
+
+## 94. Side tabs, the Vault's new default design, 2026-12-24
+
+The author asked for "our own layout, this time its vertical tabs not horizontal", the default unless changed in MCT, and approved it from pictures before it was built.
+
+**Panel design (MCT, Display)** has three values: `rail` "Side tabs" (default), `louie` "Louie04k" and `classic` "Original". The option's key is `panel_design`. §93 called it `ui_design`, which was never published: MCT had already saved `ui_design = classic` on the author's PC, and a saved value beats a new default.
+
+- **The rail.** The player's crest (`flag_path()`, slashes turned, `mon_64.png`) and "Resource Vault" sit over seven tabs. A tab is CA's selectable line and has no button plate: `selectable_non_button_hover_gradient` on hover, and one strip, `derpy_mr_lit`, that `S.light_tabs` moves under the open tab. The open tab's name is at full strength and the others' are grey.
+- **The page.** The title is the open tab's name. On a drill-down the line under it says which tab it came from. Back sits beside Close, so the title never moves.
+- **Store bars.** `S.gauge(column, store)` on a row draws a bar under the number: Space on Resources, Fullest store on Settlements, Held / Space on both drill-downs. It is red when full. Only this design's row file has the parts, so the other two ignore the field.
+- **The files** are `_r`. `RAIL_L` is the second design's layout with its own boxes, and `SKINS` holds both later designs, so a fourth would be one more entry there and in `S.DESIGNS`. Cards, columns and two-line rows are shared with `louie`. Medium is 1148x664 and Large 1531x885.
+
+**The Original's settlement names.** With the food column and four goods icons, a name had 108px, and 261 of CA's 720 settlement names are wider. That design now shows three icons beside the food column (`FOOD_ICONS`) and four without it, which leaves 140px. Longer names still draw smaller. The other two designs have more room and keep four icons.
+
+**Tests.** `preview_resource_vault.py` draws 90 pictures, with a new realm of eight settlements with real names (`full_goods`, `full_settlements`), which is what showed the fault above. In the stores harness MCT now asks for `classic` unless a test says otherwise, because its positions are written against that design. The new design has its own block of tests and 13 of the 31 design mutants are new.
+
+**Checks.** `--pack` exit 0: 1,043 harness runs, 0 not foreseen, 31 design mutants caught. Main `a32b2b7f`, in `Modpacks/` and the Workshop folder, **not uploaded**. Seen in game later the same day at all three sizes (§95). The sources and the pack from before are in `Modding Files/Backup/pre_rail_20261224_resource_overhaul/`.
+
+All three designs, drawn from the shipped script: `docs/mockups/resource_vault_20261224/index.html`.
+
+Change note, to go with §92's and in place of §93's:
+
+```
+[list]
+[*]The Resource Vault has a new look, with its tabs down the left side and a bar that shows how full each store is.
+[*]Two other looks are in MCT under Panel design: the original one, and one based on Louie04k's submod.
+[*]The Settlements tab now shows how much food an army could take from each settlement.
+[*]Fixed the Vault button hiding behind the minimap frame on small screens.
+[*]Fixed long text being cut off in the Vault.
+[/list]
+```
+
+## 95. The in-game check of all three designs, and two faults it found, 2026-12-24
+
+The author asked for the in-game check and then for edge cases. Fixture: Astragoth, turn 17, `derpy_ro_supply_cart_t17`, vanilla Immortal Empires, the bridge, MCT and this pack only.
+
+**A crash whose code is in the published build.** With 72 settlements, opening any settlement's page crashed the game, 2 of 2 (`Warhammer3.exe+0x4DA9B0`, `+0x27F0D49`). `F.owned` returned `region_list():item_at(i)`. An item is a pointer into its list's own memory, so once Lua collects the list the item reads whatever took its place. In a small empire too little is collected for that to show. Measured in game with forced collections: the settlement read as another faction's in 4 of 4 rounds, and in 0 of 4 after the fix. The published build has the same function (its bytes are in `Modding Files/Backup/pre_fix_20261222_resource_overhaul/published/`).
+
+- **The fix** is `F.item(list, i)` in `flows.lua`, a weak-key table that keeps a list for as long as one of its items is in use. It replaces 14 calls there, and `MR_AI.item` does the same for 3 in the computer factions' script. Trade, meals, events and shipping used the same helpers at the end of a turn.
+- **The test.** The harnesses' list stub now kills its items when the list goes (`BORROWED`), and `check_borrowed_mutations` undoes each `F.item` in turn: 14 of 14 caught. Before the fix the harnesses counted 724 uses of a dead item.
+
+**A slow settlement page.** `F.send_plan` read the stock of the whole realm again for each of the 17 goods on the page. The page now reads it once and hands it in (`views`). With 72 settlements a page took about 900 (800 to 1,500) ms before and about 110 (90 to 230) ms after.
+
+**Fixed before it shipped:** §93's and §94's army page called `string.find` with the plain flag, which breaks the game's string functions for every mod until a restart. `check_lua_api.py` missed it because the pattern was `"[["`; the checker is fixed and the build now runs it on every script.
+
+**What passed in game,** with no script errors: every tab and an army page in all three designs; a resource page and a settlement page in Side tabs; Side tabs at Small and Large; the route, shipment and stock rule pages; 70 pages with targets that don't exist; 70 quick tab clicks; changing the design and size while the panel is open; 72 settlements on every Side tabs tab and on the other two designs' Settlements tab; every settlement page twice (144); a settlement lost and an army killed while their pages were open; an end of turn with 71 settlements and the panel open, which closes it; and a faction with no settlements left. A second race passed too: the Lizardmen at the start of a campaign (`derpy_land_soak_t1`), in their own colours and crest. An army's Auto-refill switches on and off.
+
+**Known, and fixed the same day (§96):** at 1600x900 UI units Side tabs covers a thin strip of the event list, and the Map tab's names overlap where 72 settlements crowd together. "Load here" stays clickable on an army's page when the settlement has no food to spare, and the Resources tab is blank, with no message, for a realm whose stores are all empty. Multiplayer, 4K and other mods' map panels weren't tested.
+
+**Checks.** `--pack` exit 0: 1,061 harness runs, 0 not foreseen. Main `caaadd25`, replaced by §96 before the upload. Pictures: `docs/mockups/resource_vault_20261224/ingame/`.
+
+Two more lines for §94's change note:
+
+```
+[*]Fixed a crash when you opened a settlement in the Resource Vault with a large empire.
+[*]Settlement pages open faster in large empires.
+```
+
+## 96. Four small Vault fixes and the upload, 2026-12-24
+
+- **Side tabs clears the HUD on small screens.** `S.HUD` and `S.spot` move the panel left of the minimap and the event list, and up when a lord is selected. At 1600x900 UI units its right edge is 1308 and the HUD frame starts at 1311. The Large size can't clear it there and stays centred. The other two designs didn't change.
+- **Map names.** `S.map_names` tries right, left, under and over a dot, avoids other dots and convoys, and leaves a name off if none fits. With 72 settlements it drew 42 names, then 53 and 64 one and two zooms in, with no overlaps.
+- **An empty realm.** The Resources tab shows "Nothing is stored here yet." in all three designs. The message existed but sat behind the policy cards.
+- **Load** is grey when the settlement has no food to spare or the army is full. "This army already carries all the food it can." is a new string.
+
+**Checks.** `--pack` exit 0: 1,073 harness runs, 0 not foreseen, 45 of 45 design mutants and 14 of 14 borrowed items caught. All four were seen in game at 1600x900 UI units, with no script errors. Pictures: `docs/mockups/resource_vault_20261224/ingame/fix_*.png`. Multiplayer, 4K and other mods' map panels weren't tested.
+
+**Uploaded 2026-12-24 19:22** (§92 to §96 together): main `e1d6f059`, ManifestID 4685364732114367630, published size 54,358,926, tags unchanged. IEE and Old World had no content change and weren't uploaded. The kit is in `Modding Files/Backup/pre_upload_20261224_resource_overhaul/`. The translation list is `changes_20261224.tsv`: 32 new and 2 edited. The GitHub repo and its changelog were synced the same day.
+
+Open report: justinbn (bugs thread, 2026-11-29) had freezes every 3 seconds or so that grew with the empire, and unticking "Trade agreements" under "Trade route lines" stopped them. Nobody has looked into it.
+
+Change note as published:
+
+```
+[list]
+[*]The Resource Vault has a new look, with tabs down the left side and bars that show how full each store is.
+[*]Two other looks are in MCT under Panel design: the original, and one based on Louie04k's submod.
+[*]The Settlements tab now shows how much food an army could take from each settlement.
+[*]Fixed a possible crash when you open a settlement in the Vault with a large empire.
+[*]Settlement pages open faster in large empires.
+[*]Settlement names on the Vault's map no longer cover other settlements and convoys.
+[*]Starving armies now lose their cheapest units first.
+[*]Trade carts keep their resource icon until they arrive.
+[*]Load is greyed out when there is no food to load.
+[*]The Resources tab now says when nothing is stored.
+[*]Fixed the Vault button hiding behind the minimap frame on small screens.
+[*]Fixed long text being cut off in the Vault.
+[*]MCT tooltips now name the right setting for turning off army food.
+[/list]
+```

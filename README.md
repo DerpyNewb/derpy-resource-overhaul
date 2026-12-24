@@ -83,8 +83,8 @@ surplus to each other's capitals, and each pays the other an import duty in gold
 The Resource Vault is the mod's panel, opened from the campaign HUD. From it you set what each
 settlement keeps and imports, send goods between your settlements by cart, run recurring
 orders and paid contracts, sell surplus, and spend goods in the Workshop on items, units and
-lasting upgrades. Recipes turn stored goods into others, and province services spend goods for
-bonuses. Armies can carry food and go hungry without it. Daemons, the undead and spirits eat
+lasting upgrades. It has three looks, picked in MCT under Panel design. Recipes turn stored
+goods into others, and province services spend goods for bonuses. Armies can carry food and go hungry without it. Daemons, the undead and spirits eat
 nothing and need their land instead: daemons need Chaos corruption, the undead vampiric
 corruption, Tomb Kings units land held by their own faction or an ally, and spirits clean land.
 Kept away from it for too long, they fade like a hungry army. Computer factions play by the same
@@ -159,8 +159,10 @@ keep, and what to do with each changed line after an update.
 ## Building it
 
 Python 3 and Pillow. The tools read CA's data straight out of your own game install. The paths
-are at the top of `tools/read_vanilla_db.py`, `tools/read_vanilla_loc.py`,
+are at the top of `tools/read_vanilla_db.py`, `tools/read_vanilla_loc.py`, `tools/read_cuf.py`,
 `tools/survey_resource_map.py` and `tools/gen_resource_overhaul.py`. Set them to your install.
+`--pack` also checks the scripts against CA's scripting docs, so copy the Assembly Kit's
+`documentation/` folder to `Modding Files/reference/ca_script_docs_wh3/` first.
 
 ```
 py tools/gen_resource_overhaul.py              # write every TSV, the loc and the map label

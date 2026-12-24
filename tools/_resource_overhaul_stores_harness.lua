@@ -29,11 +29,47 @@ common = {
     end,
 }
 
+-- AN ITEM LIVES IN ITS LIST'S MEMORY, as in the engine: item_at hands out a pointer into the list, so once the collector
+-- frees the list the item reads whatever took its place. Measured 2026-12-24: a settlement returned past its list came
+-- back as another faction's, and a 72-settlement empire's Vault crashed. Here such an item refuses every call.
+-- With `strict` on, the collector runs before an item is used, the first few times for each pair of the line that
+-- fetched it and the line that uses it.
+BORROWED = { strict = false, spent = {} }
+function BORROWED.check(made)
+    local spent, line = made.spent, debug.getinfo(3, "l").currentline
+    if (spent[line] or 0) >= 3 then return end
+    spent[line] = (spent[line] or 0) + 1
+    collectgarbage()
+end
 local function list(items)
-    return { num_items = function() return #items end,
-             item_at = function(_, i) return items[i + 1] end,
+    local life, dead, given = newproxy(true), {}, {}
+    getmetatable(life).__gc = function() dead.yes = true end
+    return { life = life, num_items = function() return #items end,
+             item_at = function(_, i)
+                 local x = items[i + 1]
+                 if type(x) ~= "table" then return x end
+                 if not (given[i] and given[i].x == x) then
+                     local made
+                     if BORROWED.strict then
+                         local at = debug.getinfo(2, "l").currentline .. " " .. (debug.getinfo(3, "l") or { currentline = 0 }).currentline
+                         BORROWED.spent[at] = BORROWED.spent[at] or {}
+                         made = { spent = BORROWED.spent[at] }
+                     end
+                     given[i] = { x = x, item = setmetatable({}, { __newindex = x, __index = function(_, k)
+                         if made then BORROWED.check(made) end
+                         if dead.yes then
+                             BORROWED[#BORROWED + 1] = tostring(k) .. debug.traceback("", 2)
+                             error("a list item used after its list was collected: " .. tostring(k), 2)
+                         end
+                         return x[k]
+                     end }) }
+                 end
+                 return given[i].item
+             end,
              is_empty = function() return #items == 0 end }
 end
+-- the stub itself, for a check that compares two interfaces by identity
+function BORROWED.raw(x) local m = type(x) == "table" and getmetatable(x); return m and m.__newindex or x end
 local NULL = { is_null_interface = function() return true end }
 local function pool(key, value, max)
     return { is_null_interface = function() return false end, key = function() return key end,
@@ -82,7 +118,8 @@ local function region(key, cqi, level, cap, pools, cco, extra)
 end
 local function faction(name, regions)
     return { is_null_interface = function() return false end, name = function() return name end,
-             region_list = function() return list(regions) end }
+             region_list = function() return list(regions) end,
+             flag_path = function() return "ui\\flags\\wh3_dlc23_chd_astragoth" end }
 end
 
 local A = region("reg_a", 1, 2, 400, { coal = 100, brimstone = 0, iron = 0 },
@@ -127,6 +164,23 @@ core = {
         table.insert(self.event_listeners[event], { name = name, condition = cond, callback = fn })
     end,
 }
+
+-- THE ENGINE'S OWN TRAPS, which stock Lua and a lenient fake both forgive: a nil handed to a setter and a
+-- third argument to string.find each break the string library for the whole game (2026-09-25, 2026-12-24).
+-- Kept in a list as well as raised, because the script's own pcalls would hide the raise.
+TRAPS = {}
+function TRAPS.want(v, kinds, call)
+    if kinds[type(v)] then return end
+    TRAPS[#TRAPS + 1] = call .. " was given " .. type(v) .. debug.traceback("", 3)
+    error(TRAPS[#TRAPS], 3)
+end
+TRAPS.find = string.find
+function string.find(...)
+    if select("#", ...) > 2 and TRAPS.find(debug.getinfo(2, "S").source, "__SCRIPT__", 1, true) then
+        TRAPS.want(nil, {}, "string.find with a third argument")
+    end
+    return TRAPS.find(...)
+end
 
 dofile("__SCRIPT__")
 local S = DERPY_MR_STORES
@@ -237,8 +291,13 @@ S.focus = "reg_gone"; v = S.view_model(realm)
 eq(S.focus, nil, "a settlement no longer held drops the drill-down"); eq(#v.rows, 3, "back to the list")
 S.view, S.focus = "goods", nil
 eq(S.view_model({}).empty, S.NO_REALM, "no settlements says so")
-eq(#S.view_model({ realm[3] }).rows, 0, "an old save lists no goods")
-eq(S.view_model({ realm[3] }).empty, S.NOTHING, "and says nothing is stored yet")
+do
+    local v0 = S.view_model({ realm[3] })
+    eq(#v0.rows, 1, "an old save lists no goods"); eq(v0.rows[1][1], "Nothing is stored here yet.", "one line says so")
+    eq(v0.hint, nil, "and nothing asks for a click"); eq(S.view_model({}).hint, nil, "nor with no settlements")
+    S.view = "settlements"; eq(S.view_model({}).hint, nil, "on the Settlements tab too"); eq(S.view_model(realm).hint, "Click a settlement to see its stores.", "with some it does"); S.view = "goods"
+    eq(S.view_model(realm).hint, "Click a resource to see where it is kept.", "with goods it does")
+end
 eq(S.num(6), "6", "whole numbers"); eq(S.num(1.5), "1.5", "halves")
 
 -- ---- the UI, stubbed from the generated .twui.xml ---------------------------------------
@@ -267,12 +326,19 @@ end
 
 local UIC = {}
 UIC.__index = UIC
+-- c.has counts the names under c, so a search skips a branch that does not hold the name: walking every child of
+-- every pooled row took this harness past 100 s
+function UIC.count(c, up, n)
+    local a = up
+    while a do a.has[c.name] = (a.has[c.name] or 0) + n; a = a.parent end
+    for _, k in ipairs(c.kids) do UIC.count(k, up, n) end
+end
 local function new(name, parent)
     local c = setmetatable({ name = name, kids = {}, parent = parent, x = 0, y = 0, w = 10, h = 10,
                              visible = true, text = "", tip = "", interactive = false,
-                             state = "standard", texts = {},
+                             state = "standard", texts = {}, has = {},
                              __uic = true }, UIC)
-    if parent then parent.kids[#parent.kids + 1] = c end
+    if parent then parent.kids[#parent.kids + 1] = c; UIC.count(c, parent, 1) end
     return c
 end
 local function build(node, parent, name, file)
@@ -284,8 +350,10 @@ end
 local function unlink(c)
     local p = c.parent
     for i, k in ipairs(p.kids) do if k == c then table.remove(p.kids, i) break end end
+    UIC.count(c, p, -1)
     c.parent = nil
 end
+function UIC.link(c, p) c.parent = p; p.kids[#p.kids + 1] = c; UIC.count(c, p, 1) end
 local function shift(c, dx, dy)
     c.x, c.y = c.x + dx, c.y + dy
     for _, k in ipairs(c.kids) do shift(k, dx, dy) end
@@ -293,40 +361,41 @@ end
 function UIC:CreateComponent(name, path) return build(template(path), self, name, path:match("([^/]+)$")) end
 function UIC:Id() return self.name end
 function UIC:Address() return self end
-function UIC:MoveTo(x, y) self.moved = true; shift(self, x - self.x, y - self.y) end
+function UIC:MoveTo(x, y) TRAPS.want(x, { number = 1 }, "MoveTo"); TRAPS.want(y, { number = 1 }, "MoveTo"); self.moved = true; shift(self, x - self.x, y - self.y) end
 function UIC:Position() return self.x, self.y end
 function UIC:Dimensions() return self.w, self.h end
-function UIC:Resize(w, h) self.w, self.h, self.sized = w, h, true end
+function UIC:Resize(w, h) TRAPS.want(w, { number = 1 }, "Resize"); TRAPS.want(h, { number = 1 }, "Resize"); self.w, self.h, self.sized = w, h, true end
 function UIC:SetCanResizeWidth() end
 function UIC:SetCanResizeHeight() end
-function UIC:SetVisible(v) self.visible = v and true or false end
+function UIC:SetVisible(v) TRAPS.want(v, { boolean = 1 }, "SetVisible"); self.visible = v end
 function UIC:Visible() return self.visible end
-function UIC:SetInteractive(v) self.interactive = v and true or false end
+function UIC:SetInteractive(v) TRAPS.want(v, { boolean = 1 }, "SetInteractive"); self.interactive = v end
 -- SetStateText writes the CURRENT state only, as the engine's does; .text is the standard one.
-function UIC:SetStateText(t) self.texts[self.state] = t; if self.state == "standard" then self.text = t end end
+function UIC:SetStateText(t) TRAPS.want(t, { string = 1, number = 1 }, "SetStateText"); self.texts[self.state] = t; if self.state == "standard" then self.text = t end end
 function UIC:GetStateText() return self.texts[self.state] or "" end
-function UIC:SetState(s) self.state = s end
+function UIC:SetState(s) TRAPS.want(s, { string = 1 }, "SetState"); self.state = s end
 function UIC:CurrentState() return self.state end
 function UIC:NumStates() return 3 end
 function UIC:GetStateByIndex(i) return ({"standard","hover","selected"})[i+1] end
-function UIC:SetTooltipText(t) self.tip = t end
+function UIC:SetTooltipText(t) TRAPS.want(t, { string = 1 }, "SetTooltipText"); self.tip = t end
 function UIC:SetTextHAlign(a) self.halign = a end
 function UIC:SetTextVAlign(a) self.valign = a end
 -- not the panel's own 6.5 a letter, so a name spaced by that budget instead of measured shows up
 function UIC:WidthOfTextLine(t) return math.ceil(string.len(t or "") * 7.25) end
 function UIC:SetOpacity(o) self.opacity = o end
-function UIC:SetDisabled(v) self.disabled = v end
+function UIC:SetDisabled(v) TRAPS.want(v, { boolean = 1 }, "SetDisabled"); self.disabled = v end
 function UIC:IsDragged() return self.dragged == true end
 function UIC:ShaderTechniqueSet(t) self.shader = t end
 function UIC:ShaderVarsSet(a, b, c, d) self.vars = { a, b, c, d } end
-function UIC:SetImagePath(p, i) self.image = p; self.images = self.images or {}; self.images[i or 0] = p end
+function UIC:SetImagePath(p, i) TRAPS.want(p, { string = 1 }, "SetImagePath"); self.image = p; self.images = self.images or {}; self.images[i or 0] = p end
 function UIC:SetImageRotation(i, r) self.rot = self.rot or {}; self.rot[i] = r end
 function UIC:SetProperty(k, v) self[k] = v end
 function UIC:Layout() end
-function UIC:Adopt(c) unlink(c); c.parent = self; self.kids[#self.kids + 1] = c end
+function UIC:Adopt(c) unlink(c); UIC.link(c, self) end
 function UIC:Destroy() unlink(self) end
 local function find_one(c, name)
     if not is_uicomponent(c) then return false end
+    if (c.has[name] or 0) == 0 then return false end
     for _, k in ipairs(c.kids) do
         if k.name == name then return k end
         local d = find_one(k, name)
@@ -387,7 +456,7 @@ end
 -- written where a tab has its most telling contents. A size the script never set is "nil": the
 -- preview takes the XML's.
 local DUMP = os.getenv("MR_DUMP")
-local function dump(tag)
+function S.test_write(tag)
     if not DUMP then return end
     local f = assert(io.open(DUMP .. "/" .. tag .. ".tsv", "w"))
     local function clean(s) return (tostring(s or ""):gsub("[\t\r\n]", " ")) end
@@ -396,12 +465,56 @@ local function dump(tag)
         f:write(table.concat({ depth, c.file or "", c.xid or "", c.name, c.x, c.y,
                                c.sized and c.w or "nil", c.sized and c.h or "nil", clean(c.text),
                                clean((c.images or {})[0]), clean(c.tip), c.parent and c.parent.name or "",
-                               c.halign or "", (c.rot or {})[0] or 0 },
+                               c.halign or "", (c.rot or {})[0] or 0, c.shader or "" },
                              "\t"), "\n")
         for _, k in ipairs(c.kids) do walk(k, depth + 1) end
     end
     walk(find("derpy_mr_stores_panel"), 0)
     f:close()
+end
+-- THE FIRST DESIGN IS WHAT THIS FILE'S POSITIONS ARE WRITTEN AGAINST, so MCT asks for it until a test says otherwise.
+function S.test_mct(want)
+    return function() return { get_mod_by_key = function() return { get_option_by_key = function(_, o)
+        return { get_finalized_setting = function() return want[o] end } end } end } end
+end
+S.test_classic = S.test_mct({ panel_design = "classic" })
+get_mct = S.test_classic
+-- THE OTHER DESIGNS (MCT "panel_design"): every view drawn here is drawn in them too, with the same contents, then put
+-- back. Nothing one shows leaves its panel, and its list ends above what is under it.
+function S.test_dump_in(tag, design)
+    local mct, size, focus, kept, first = get_mct, S.SIZE, S.focus, {}, find_uicomponent(UI_ROOT, "derpy_mr_stores_panel")
+    for k, v in pairs(S) do
+        if type(v) ~= "function" then kept[k] = v end
+    end
+    kept.map_made, kept.map_hits = {}, {}
+    for _, k in ipairs({ "map_made", "map_hits" }) do for a, b in pairs(S[k]) do kept[k][a] = b end end
+    unlink(first)          -- the first design's own panel is put aside, not rebuilt: the tests hold its parts
+    get_mct = S.test_mct({ panel_design = design, ui_size = size })
+    S.show(true, focus)
+    eq(S.DESIGN .. S.SKIN, design .. S.DESIGNS[design].skin, tag .. ": the " .. design .. " design is drawn")
+    local pn = find_uicomponent(UI_ROOT, "derpy_mr_stores_panel")
+    eq(pn.file, "derpy_mr_stores_panel" .. S.SKIN .. S.SUFFIX, tag .. ": from its own files")
+    local function inside(c)
+        if not c.visible or c.name == "derpy_mr_map_clip" or c.name == "derpy_mr_stores_list" or c.name == "rows_holder" then return end
+        if c.moved and c.sized then
+            assert(c.x >= pn.x and c.y >= pn.y and c.x + c.w <= pn.x + pn.w and c.y + c.h <= pn.y + pn.h,
+                   tag .. ": " .. c.name .. " leaves the " .. design .. " design's panel")
+        end
+        for _, k in ipairs(c.kids) do inside(k) end
+    end
+    for _, k in ipairs(pn.kids) do inside(k) end
+    S.test_write(design .. "_" .. tag)
+    get_mct = mct
+    S.use_size(size, "classic")
+    UIC.link(first, UI_ROOT)
+    for k, v in pairs(S) do
+        if type(v) ~= "function" then S[k] = kept[k] end
+    end
+    for k, v in pairs(kept) do S[k] = v end
+end
+local function dump(tag)
+    S.test_write(tag)
+    for _, design in ipairs({ "louie", "rail" }) do S.test_dump_in(tag, design) end
 end
 
 -- ANOTHER MOD'S CLICK LISTENER WHOSE CONDITION THROWS, queued before the first tick as every
@@ -452,11 +565,11 @@ eq(b.y, 2, "a strip sliding away leaves the button where it was")
 bar.y = -40; REPEATS.derpy_mr_follow_bar(); eq(b.y, 0, "a strip just above the screen clamps the button onto it")
 bar.y = -4
 unlink(bar); eq(S.anchor(), nil, "no strip, no anchor"); REPEATS.derpy_mr_follow_bar()
-eq(b.x, 1535, "and the button stays put"); bar.parent = UI_ROOT; UI_ROOT.kids[#UI_ROOT.kids + 1] = bar
+eq(b.x, 1535, "and the button stays put"); UIC.link(bar, UI_ROOT)
 -- THE RETRIES RAN OUT (2026-11-04: an opening screen kept the strip away past all 150): the follow places it
 S.placed, b.visible = false, false; unlink(bar); REPEATS.derpy_mr_follow_bar()
 eq(b.visible, false, "no strip yet, so still hidden")
-bar.parent = UI_ROOT; UI_ROOT.kids[#UI_ROOT.kids + 1] = bar; REPEATS.derpy_mr_follow_bar()
+UIC.link(bar, UI_ROOT); REPEATS.derpy_mr_follow_bar()
 eq(S.placed, true, "the follow places a button the retries gave up on")
 eq(b.visible, true, "and shows it"); eq(b.x, 1535, "at the strip's end")
 local hub
@@ -1191,6 +1304,7 @@ end)()
 
 -- ---- phase 7: the panel's actions ------------------------------------------------------
 local REQ, PLAN, ORDER_ST, SALE, ACT_ON = {}, {}, {}, nil, true
+REALM_VIEWS, REALM_READS = {}, 0
 local FOUND_ST = {}
 local SUP_ON, SUPPLY_ST, SHIPS_TO, SHIP_N = true, nil, {}, 0
 CAPS, SHIPS = {}, {}
@@ -1205,7 +1319,8 @@ DERPY_MR_FLOWS = {
     ships_to = function(_fk, rk, stem) return (rk == "reg_a" and SHIPS_TO[stem]) or {} end,
     supply_state = function(_f, rk) if rk == "reg_a" then return SUPPLY_ST end return nil end,
     request = function(fk, ...) REQ[#REQ + 1] = fk .. "|" .. table.concat({ ... }, "|") end,
-    send_plan = function(f, _rk, stem) eq(f:name(), LOCAL, "the local faction's plan"); return PLAN[stem] end,
+    stock_views = function(f) eq(f:name(), LOCAL, "the local faction's stores"); REALM_READS = REALM_READS + 1; return REALM_VIEWS end,
+    send_plan = function(f, _rk, stem, views) eq(f:name(), LOCAL, "the local faction's plan"); eq(views, REALM_VIEWS, "the page's one reading of the realm"); return PLAN[stem] end,
     order_state = function(_, key) return ORDER_ST[key] end,
     found_state = function(f, rk) eq(f:name(), LOCAL, "the local faction's founding"); return FOUND_ST[rk] end,
     sale = function() return SALE end,
@@ -1330,7 +1445,8 @@ do
     local function coal_send()
         for _, row in ipairs(S.data) do if row.stem == "coal" then return row.send end end
     end
-    PLAN.coal = nil; S.refresh()
+    REALM_READS = 0; PLAN.coal = nil; S.refresh()
+    eq(#S.data > 1 and REALM_READS, 1, "a page of goods reads the realm once, not once a good")
     eq(string.find(coal_send().tip, "trade switches", 1, true), nil, "no switch: another reason")
     fl.stopped = function(fk, dir, stem) eq(fk, LOCAL, "the local faction's switch"); return dir == "import" and stem == "coal" end
     S.refresh()
@@ -1707,6 +1823,9 @@ SHIPS = {}
 click("derpy_mr_tab_goods"); click("derpy_mr_tab_spending")
 eq(cell(2, 1).text, S.section("On the road (0 of 3)"), "the count with nothing on the road")
 eq(cell(3, 1).text, S.NO_SHIPS, "and a line saying how to send one")
+eq(cell(3, 1).w, L.list[3] - L.SLIDER_W - L.VIEWS.spending[1][1], "a line on its own has the whole row")
+eq(find_uicomponent(find("derpy_mr_row_3"), "vline2").visible, false, "with no column line through it")
+eq(cell(1, 1).w, L.VIEWS.spending[1][2], "a capital keeps its column")
 -- the supplies switched off: no capitals listed, the road still is
 SUP_ON = false; click("derpy_mr_tab_goods"); click("derpy_mr_tab_spending")
 eq(cell(1, 1).text, S.section("On the road (0 of 3)"), "province supplies off: the road comes first")
@@ -2059,9 +2178,39 @@ eq(east.text, "Charlie", "the eastmost is named")
 local ex, ew = letters(east)
 local gap = mapc("dot", 3).x + mapc("dot", 3).w / 2 - (ex + ew)
 eq(gap > 0 and gap <= LL.MAP_CAP / 2 + 6, true, "on its dot's left, its letters ending just before it (gap " .. gap .. ")")
-local wx, ww = letters(labels()[1])
-local wgap = wx - (mapc("dot", 1).x + mapc("dot", 1).w / 2)
-eq(wgap > 0 and wgap <= LL.MAP_CAP / 2 + 6, true, "a name on the right starts just after its dot (gap " .. wgap .. ")")
+-- A NAME KEEPS OFF EVERY OTHER SETTLEMENT AND CONVOY (2026-12-24, a 72-settlement map): right of its dot, else left,
+-- under, over, else left off
+do
+    local function where(dots, carts)
+        local shown, out = { label = 0 }, {}
+        S.map_names(find("derpy_mr_stores_panel"), { dots = dots, carts = carts or {} }, 0, 0, shown)
+        for i = 1, shown.label do
+            local l = mapc("label", i)
+            out[#out + 1] = l.text .. " " .. l.x .. "," .. l.y
+            for _, o in ipairs(dots) do
+                local h = (o.cap and LL.MAP_CAP or LL.MAP_DOT) / 2 - 2
+                eq(o.name == l.text or l.x >= o.x + h or l.x + l.w - 2 <= o.x - h or l.y >= o.y + h or l.y + l.h <= o.y - h, true, l.text .. " is clear of " .. o.name)
+            end
+        end
+        return table.concat(out, " | ")
+    end
+    -- "Abcd" is 29 wide and 16 tall; a capital's dot is 26, a town's 20, a convoy 28
+    local d, W, H2 = { x = 300, y = 200, name = "Abcd" }, LL.map[3], LL.map[4]
+    local right, left, under, over = { x = 330, y = 200 }, { x = 270, y = 200 }, { x = 300, y = 222 }, { x = 300, y = 178 }
+    eq(where({ d }), "Abcd 314,192", "right of its dot")
+    eq(where({ d }, { right }), "Abcd 257,192", "a convoy there: left")
+    eq(where({ d }, { right, left }), "Abcd 286,210", "both: under")
+    eq(where({ d }, { right, left, under }), "Abcd 286,174", "and under: over")
+    eq(where({ d }, { right, left, under, over }), "", "nowhere clear: left off")
+    eq(where({ d, { x = 330, y = 200, name = "Ef" } }), "Abcd 257,192 | Ef 344,192", "another settlement counts as a convoy does")
+    eq(where({ d, { x = 330, y = 200, name = "Ef", cap = true } }), "Ef 347,192 | Abcd 257,192", "a capital is named first")
+    eq(where({ { x = W - 12, y = 200, name = "Abcd" } }), "Abcd " .. (W - 12 - 14 - 29) .. ",192", "at the right edge: left")
+    eq(where({ { x = 12, y = 200, name = "Abcd" } }, { { x = 42, y = 200 } }), "", "at the left edge, blocked: no name runs off the view")
+    eq(where({ { x = 300, y = H2 - 8, name = "Abcd" } }, { { x = 330, y = H2 - 8 }, { x = 270, y = H2 - 8 } }), "Abcd 286," .. (H2 - 8 - 26), "at the bottom edge: over, not under")
+    eq(where({ { x = 300, y = 8, name = "Abcd" } }, { { x = 330, y = 8 }, { x = 270, y = 8 } }), "Abcd 286,18", "at the top edge: under")
+    eq(where({ { x = W + 90, y = 200, name = "Abcd" }, { x = -90, y = 200, name = "Ef" } }), "Abcd " .. (W + 90 - 43) .. ",192 | Ef -76,192",
+       "a settlement out of view keeps its name for when the map is dragged")
+end
 POS.reg_c3 = nil
 -- CA'S MAP UNDER IT (asked for 2026-10-03, "too bare bones"; placement corrected the same day):
 -- every point goes through the ENGINE'S frame, CampaignRadarPosition, read once a session off the
@@ -2764,6 +2913,43 @@ do
     eq(#REQ,n+1,"one army request")
     table.remove(REQ)
     dump("army")
+    -- LOAD GREYS OUT WHEN IT WOULD LOAD NOTHING (2026-12-24): a settlement with none to spare, or a full army
+    do
+        local rows, spare = DERPY_MR_FLOWS.provision_rows, 30
+        DERPY_MR_FLOWS.provision_spare = function(_, key, home) eq(key .. tostring(home), "reg_atrue", "asked as the load itself asks"); return spare end
+        S.refresh(); eq(S.data[2].send.off, false, "food to spare: Load is live"); eq(sendb(2).disabled, false, "and takes a click")
+        spare = 0; S.refresh(); eq(S.data[2].send.off, true, "none to spare: greyed"); eq(sendb(2).disabled, true, "and dead")
+        spare = 30
+        DERPY_MR_FLOWS.provision_rows = function() local r = rows(); r[1].held = 50; return r end
+        S.refresh(); eq(S.data[2].send.off, true, "a full army: greyed")
+        eq(string.find(S.data[2].tip, "This army already carries all the food it can.", 1, true), 1, "and the tooltip says why")
+        DERPY_MR_FLOWS.provision_rows, DERPY_MR_FLOWS.provision_spare = rows, nil
+        S.refresh()
+    end
+    -- THE FOOD COLUMN (asked for on the Workshop, 2026-12-22): what a cart could take from each settlement, only for a
+    -- faction that eats and only while armies carry provisions
+    local asked, regions = {}, FACTIONS[LOCAL].region_list
+    FACTIONS[LOCAL].region_list = function() return list({ C, B, A }) end
+    DERPY_MR_FLOWS.eats = function() return true end
+    DERPY_MR_FLOWS.provision_spare = function(_, key) asked[#asked + 1] = key; return key == "reg_b" and 1240 or 0 end
+    S.view, S.focus = "settlements", nil
+    S.refresh()
+    eq(find("hdr_5").text .. "," .. find("hdr_6").text, "Food to spare,Fullest store", "the food comes before the fullest store")
+    eq(find("hdr_6").x + find("hdr_6").w, find("rows_holder").x + LL.VIEWS.settlements_food[6][1] + LL.VIEWS.settlements_food[6][2], "on its own six columns")
+    eq(S.data[1][5], S.grey("0"), "none to spare is greyed"); eq(cell(2, 5).text, "1240", "Bravo's food to spare")
+    eq(cell(2, 5).halign, "right", "a figure reads right-aligned"); eq(cell(2, 6).text, "Coal 100%", "and the fullest store after it")
+    eq(string.find(S.data[2].tip, "It can spare 1240 provisions for an army.\nIt keeps 5 turns of the food it eats and uses.", 1, true) ~= nil,
+       true, "and its tooltip says what is kept")
+    dump("settlements")      -- the preview draws the tab with its food column (overwrites the plain dump)
+    asked = {}
+    DERPY_MR_FLOWS.eats = function() return false end; S.refresh()
+    eq(find("hdr_6").text, "", "no food column for a faction that eats nothing"); eq(cell(2, 6).text, "", "nor a figure left from before")
+    DERPY_MR_FLOWS.eats, DERPY_MR_FLOWS.rates = nil, function() return {actions=true,army_provisions=false} end; S.refresh()
+    eq(find("hdr_5").text .. find("hdr_6").text, "Fullest store", "nor while armies carry none"); eq(#asked, 0, "and nothing is worked out for it")
+    DERPY_MR_FLOWS.rates = function() return {actions=true,army_provisions=true} end
+    DERPY_MR_FLOWS.provision_spare, FACTIONS[LOCAL].region_list = nil, regions
+    S.view, S.focus = "spending", "army:801"
+    S.refresh()
     DERPY_MR_FLOWS.provision_rows=function()
         return {{id="801",held=0,cap=50,need=5,short=2,auto=true,mobile=true,buy=10,price=100,
             reason="You can buy 10 rations for 100 gold."}}
@@ -2970,9 +3156,9 @@ do
     end,routes=function() return {order} end, ships=function() return {} end,
     GOOD={coal={use="war"}}, SELL_RATE={war=3}, owned=function(_,key) if key=="reg_a" then return A end end,
     stock_view=function(_,r) return {region=r,held={coal=200},capacity={coal=400}} end,
-    available_stock=function(v) return v.region==B and 200 or 0 end,
+    available_stock=function(v) return BORROWED.raw(v.region)==B and 200 or 0 end,
     route_status=function() return {seller="t_seller",from="t_from",to="t_to"} end,
-    cart_price=function(...) CART_ARGS={...}; return NEXT_CART end,
+    cart_price=function(...) CART_ARGS={...}; for k,x in ipairs(CART_ARGS) do CART_ARGS[k]=type(x)=="table" and x:name() or x end; return NEXT_CART end,
     route_turns=function() return 3 end,free=function() return 300 end}
     S.view,S.focus="spending","route:77"; S.refresh()
     eq(S.view_key(),"trade_focus","order editor uses rule columns")
@@ -2991,7 +3177,7 @@ do
     local WHY="The last cart cost this and the next one costs "
     eq(S.data[4].tip,WHY.."1.57 each.","and the tip says what it costs and what the next cart will")
     eq(CART_ARGS[1],"t_seller","the next cart is priced for the order's seller"); eq(CART_ARGS[2],"t_from","from its source")
-    eq(CART_ARGS[3]:name(),LOCAL,"for the buyer"); eq(CART_ARGS[4],"t_to","into its destination"); eq(CART_ARGS[5],"coal","in its good")
+    eq(CART_ARGS[3],LOCAL,"for the buyer"); eq(CART_ARGS[4],"t_to","into its destination"); eq(CART_ARGS[5],"coal","in its good")
     NEXT_CART=nil; S.refresh()
     eq(S.data[4].tip,WHY.."an unknown amount.","a cart with no price shows a dash"); NEXT_CART=157; S.refresh()
     eq(S.data[5][1],"Gold set aside","in one row, not two")
@@ -3012,8 +3198,8 @@ do
     S.refresh()
     eq(S.data[1][4],"Your own","an own-faction offer needs no gold")
     eq(S.data[2][4],"14.83","a partner's offer shows what a cart costs")
-    eq(CART_ARGS[1]:name(),"fac_p","priced for the partner selling"); eq(CART_ARGS[2]:name(),"reg_b","from its store")
-    eq(CART_ARGS[3]:name(),LOCAL,"for the buyer"); eq(CART_ARGS[4]:name(),"reg_a","into the buyer's store"); eq(CART_ARGS[5],"coal","in that good")
+    eq(CART_ARGS[1],"fac_p","priced for the partner selling"); eq(CART_ARGS[2],"reg_b","from its store")
+    eq(CART_ARGS[3],LOCAL,"for the buyer"); eq(CART_ARGS[4],"reg_a","into the buyer's store"); eq(CART_ARGS[5],"coal","in that good")
     eq(string.find(S.data[2].tip,"You pay the selling price plus 10% or your own store price if that is higher.",1,true)~=nil,true,"and says what that is")
     eq(string.find(S.data[2].tip,"fixed price",1,true),nil,"and no longer calls it fixed")
     NEXT_CART=nil; S.refresh()
@@ -3195,8 +3381,8 @@ eq(S.pick_size("large", 1100, 800, 1), "medium", "a Large panel that does not fi
     get_mct = function() return { get_mod_by_key = function(_, k)
         eq(k, "derpy_more_resources", "the size is this mod's own option")
         return { get_option_by_key = function(_, o)
-            eq(o, "ui_size", "the Panel size option")
-            return { get_finalized_setting = function() return want end } end } end } end
+            eq(o == "ui_size" or o == "panel_design", true, "the Panel size and Panel design options")
+            return { get_finalized_setting = function() return o == "ui_size" and want or "classic" end } end } end } end
     local opener = find("derpy_mr_stores_button")
     REPEATS.derpy_mr_follow_bar()
     local ox, oy, ow = opener.x, opener.y, opener.w
@@ -3237,9 +3423,152 @@ eq(S.pick_size("large", 1100, 800, 1), "medium", "a Large panel that does not fi
     S.show(false); S.show(true)
     eq(find("derpy_mr_stores_panel") == before, true, "the same size reopens the same panel")
     S.show(false)
-    get_mct = nil
+    get_mct = S.test_classic
+end)()
+;(function()   -- ---- PANEL DESIGN (author, 2026-12-23): MCT's second layout, its cards and what their buttons do --
+    local want, base, view = "louie", DERPY_MR_FLOWS, S.view
+    get_mct = function() return { get_mod_by_key = function() return { get_option_by_key = function(_, o)
+        return { get_finalized_setting = function() return o == "panel_design" and want or "medium" end } end } end } end
+    local function tile(i) return find(S.TILE .. i) end
+    local function part(i, n) return find_uicomponent(tile(i), n) end
+    local function shown() local n = 0; for i = 1, 6 do if tile(i).visible then n = n + 1 end end return n end
+    DERPY_MR_FLOWS = EDICT_FLOWS(base)
+    EDICT_NOW, EDICT_WAIT, EDICT_SENT, EDICT_EATS = {}, { roads = 4 }, {}, true
+    S.view, S.focus = "goods", nil
+    S.show(true)
+    local pn = find("derpy_mr_stores_panel")
+    eq(pn.file .. " " .. pn.w .. "x" .. pn.h, "derpy_mr_stores_panel_v 940x760", "the second design is its own panel")
+    eq(shown(), 3, "the three edicts are cards"); eq(S.data[1].open ~= nil, true, "and the table starts at the goods")
+    eq(part(1, "t_big").text .. "," .. part(1, "t_side").text, "Rations," .. S.section("Ready"), "a card names its edict and says it is ready")
+    eq(part(3, "t_side").text, S.section("Wait 4 turns"), "or how long it waits")
+    eq(part(1, "derpy_mr_policy_auto").image, "ui/skins/default/button_square_togle_selected_hover.png", "the option in force is lit")
+    eq(part(1, "derpy_mr_policy_plus").image, "ui/skins/default/button_square_togle_hover.png", "another is not")
+    eq(part(3, "derpy_mr_policy_minus").disabled, true, "a waiting edict's others cannot be clicked")
+    eq(part(1, "t_bar").visible or part(1, "t_dot").visible or part(1, "derpy_mr_sendhere").visible, false, "a card hides what its kind has not")
+    press(part(1, "derpy_mr_policy_plus"))
+    eq(table.concat(EDICT_SENT, ";"), "edict,rations,rationing", "a card's button asks for its own edict, whatever row 1 holds")
+    press(part(1, "derpy_mr_policy_auto")); press(part(3, "derpy_mr_policy_minus"))
+    eq(#EDICT_SENT, 1, "the one in force and a waiting one ask for nothing")
+    eq(find("rows_holder").y, pn.y + S.top, "the list starts under the cards")
+    eq(find("derpy_mr_row_1").y >= tile(1).y + tile(1).h, true, "and no row is behind one")
+    click("derpy_mr_tab_settlements")
+    eq(shown(), 0, "no card is left on another tab"); eq(find("rows_holder").y, pn.y + DERPY_MR_STORES_LOUIE.medium.layout.list[2], "whose list starts at the top")
+    eq(find("title_text").text .. "|" .. find("sub_title").text, "Resource Vault|Every settlement you hold", "a tab's title, and its line under it")
+    click("derpy_mr_row_1")
+    eq(find("title_text").text .. "|" .. find("sub_title").text, S.view_model(S.read_realm(S.local_faction())).title .. "|Resource Vault", "a drill-down's own title")
+    click("derpy_mr_back")
+    -- back to the first design: the same tab, no card, its own place for the list
+    want = "classic"; S.show(false); S.show(true)
+    eq(find("derpy_mr_stores_panel").file, "derpy_mr_stores_panel", "the first design again")
+    eq(is_uicomponent(find(S.TILE .. "1")), false, "with no cards"); eq(#S.tiles, 0, "and none kept for a click")
+    want = "a design from a newer version"; S.show(false); S.show(true)
+    eq(S.DESIGN, "rail", "an unknown design opens as the default")
+    get_mct = nil; S.show(false); S.show(true)
+    eq(S.DESIGN, "rail", "and so does no MCT at all")
+    -- THE THIRD DESIGN (author, 2026-12-24): tabs down the left, the open one lit and named in the title
+    local LR = DERPY_MR_STORES_RAIL.medium.layout
+    pn = find("derpy_mr_stores_panel")
+    eq(pn.file .. " " .. pn.w .. "x" .. pn.h, "derpy_mr_stores_panel_r 1148x664", "the third design is its own panel")
+    -- CLEAR OF CA'S EVENT LIST ON A SMALL SCREEN (2026-12-24), and of a selected lord's portrait as far as there is room
+    do
+        local ui, lord = cm.get_campaign_ui_manager, 0
+        cm.get_campaign_ui_manager = function() return { get_char_selected_cqi = function() return lord end } end
+        local function spot(w, h) local x, y = S.spot(w, h); return x .. "," .. y end
+        eq(spot(1920, 1080), "386,208", "centred where the list is clear already")
+        eq(spot(1600, 900), "160,118", "moved left of the list"); eq(160 + 1148 <= 1600 - 289, true, "all of it")
+        eq(spot(1360, 768), "106,52", "no room to clear it: centred")
+        eq(spot(1540, 900), "100,118", "near the edge of the screen")
+        lord = 7
+        eq(spot(1600, 900), "160,48", "a lord selected: up as well, off his portrait"); eq(spot(1600, 1200), "160,268", "but not without need")
+        eq(spot(1540, 900), "196,118", "and never across his portrait"); eq(spot(1920, 1080), "386,208", "nor moved when already clear")
+        cm.get_campaign_ui_manager = ui
+    end
+    local function tab(v) return find(S.TAB[v]) end
+    local function title() return find("title_text").text .. "|" .. find("sub_title").text end
+    local function lit() return find("derpy_mr_lit").x .. "," .. find("derpy_mr_lit").y end
+    eq(tab("settlements").x .. "," .. (tab("settlements").y >= tab("goods").y + tab("goods").h and "under" or "beside"), tab("goods").x .. ",under", "its tabs run down")
+    eq(find("rows_holder").x > tab("goods").x + tab("goods").w, true, "beside the page")
+    S.view, S.focus = "goods", nil; S.refresh()
+    eq(lit(), tab("goods").x .. "," .. tab("goods").y, "the open tab is lit"); eq(title(), "Resources|Every resource your settlements keep", "and is the title")
+    eq(tab("goods").text .. "," .. tab("trade").text, "Resources," .. S.section("Trade"), "its name at full strength, the others' grey")
+    eq(tab("goods").images == nil or tab("goods").images[0] == nil, true, "and no button is painted on it")
+    eq(find("derpy_mr_rail_title").text, "Resource Vault", "the panel's own name is over the tabs")
+    eq(find("derpy_mr_crest").visible and find("derpy_mr_crest").image, "ui/flags/wh3_dlc23_chd_astragoth/mon_64.png", "with the player's crest")
+    local flag = FACTIONS[LOCAL].flag_path
+    for _, bad in ipairs({ function() return "" end, function() error("no flag") end }) do
+        FACTIONS[LOCAL].flag_path = bad; S.show(false); S.show(true)
+        eq(find("derpy_mr_crest").visible, false, "no path, no crest")
+    end
+    FACTIONS[LOCAL].flag_path = flag
+    eq(shown(), 3, "the edicts are cards here too")
+    -- the bar under a store's number: Coal is a quarter full, Brimstone empty
+    local function bar(i, n) return find_uicomponent(find("derpy_mr_row_" .. i), n) end
+    local col = LR.VIEWS.goods[4]
+    eq(S.data[1][4], "100 / 400", "row 1 is a quarter full")
+    eq(bar(1, "gauge").visible and bar(1, "gauge").w, LR.GAUGE_W, "a bar the layout's width"); eq(bar(1, "gauge_fill").w, LR.GAUGE_W / 4, "a quarter of it filled")
+    eq(bar(1, "gauge").x + bar(1, "gauge").w, find("derpy_mr_row_1").x + col[1] + col[2], "ending where the number does")
+    eq(bar(1, "gauge_fill").image, "ui/derpy_mr/fill_stock.png", "in the plain colour")
+    eq(bar(2, "gauge").visible, true, "an empty store has a bar"); eq(bar(2, "gauge_fill").visible, false, "and no fill")
+    eq(S.gauge(2, { held = 0, cap = 0 }), nil, "no space, no bar")
+    local model, full = S.view_model, 1
+    S.view_model = function(r) local v = model(r); v.rows[#v.rows].gauge = { 4, full }; return v end
+    for _, n in ipairs({ 1, 1.5 }) do
+        full = n; S.refresh()
+        eq(bar(#S.data, "gauge_fill").w .. bar(#S.data, "gauge_fill").image, LR.GAUGE_W .. "ui/derpy_mr/fill_bad.png", "a full store's bar is red and stays on its track")
+    end
+    S.view_model = model
+    click("derpy_mr_tab_trade")
+    eq(lit(), tab("trade").x .. "," .. tab("trade").y, "the light follows the click"); eq(title(), "Trade|What your settlements trade", "and the title")
+    eq(bar(1, "gauge").visible, false, "a tab with no stores to measure has no bar")
+    -- five goods kept: four icons, but three where the food column takes the room (the first design)
+    local list_of, rich = FACTIONS[LOCAL].region_list, region("reg_rich", 77, 1, 100, { coal = 5, iron = 4, brass = 3, tools = 2, grain = 1 }, "")
+    FACTIONS[LOCAL].region_list = function() return list({ rich }) end
+    DERPY_MR_FLOWS = setmetatable({ rates = function() return { army_provisions = true } end }, { __index = EDICT_FLOWS(base) })
+    local function icons() click("derpy_mr_tab_settlements"); return #S.data[1].icons end
+    eq(icons(), 4, "the third design has room for four icons")
+    get_mct = S.test_classic; S.show(false); S.show(true)
+    eq(icons(), 3, "the first keeps three beside the food column")
+    DERPY_MR_FLOWS = EDICT_FLOWS(base)
+    eq(icons(), 4, "and four without it")
+    FACTIONS[LOCAL].region_list, get_mct = list_of, nil; S.show(false); S.show(true)
+    click("derpy_mr_tab_settlements"); click("derpy_mr_row_1")
+    eq(find("sub_title").text, "Settlements", "a drill-down says which tab it came from")
+    eq(find("derpy_mr_back").visible, true, "with Back"); click("derpy_mr_back")
+    S.show(false)
+    get_mct, DERPY_MR_FLOWS, S.view, EDICT_WAIT = S.test_classic, base, view, {}
 end)()
 eq(#ERRORS, 0, "script errors: " .. table.concat(ERRORS, "; "))
+;(function()   -- A FULLER REALM, for the preview alone: eight settlements with real names, so a crowded row is seen
+    if not DUMP then return end
+    for stem, name in pairs({ grain = "Grain", brass = "Brass", tools = "Tools", blackpowder = "Blackpowder", salted_meat = "Salted Meat" }) do
+        LOC["pooled_resources_display_name_derpy_mr_store_" .. stem] = name
+    end
+    local regions, spare = {}, { full_1 = 210, full_3 = 480, full_4 = 1240 }
+    for i, t in ipairs({
+        { "Zharr-Naggrund", 5, 800, { coal = 800, brimstone = 420, iron = 610, brass = 240, tools = 90, grain = 300 }, { coal = 24, iron = 18, brass = 8 }, { 1, 2, 3 } },
+        { "Daemon's Stump", 3, 500, { coal = 210, brimstone = 500, blackpowder = 160, grain = 40 }, { brimstone = 16, blackpowder = 6 }, { 2 } },
+        { "Gash Kadrak", 3, 500, { iron = 330, salted_meat = 210 }, { salted_meat = 5 }, {} },
+        { "Uzkulak", 4, 650, { salted_meat = 410, grain = 260 }, { salted_meat = 12 }, { 1, 3 } },
+        { "Gates of Zharr", 2, 350, { coal = 120, grain = 85 }, {}, {} },
+        { "Tower of Gorgoth", 3, 500, { brass = 310, coal = 260, tools = 45 }, { brass = 10, tools = 4 }, { 2, 3 } },
+        { "The Falls of Doom", 1, 200, { grain = 20 }, {}, {} },
+        { "Black Fortress", 4, 650, { iron = 90, blackpowder = 380, brimstone = 145 }, { blackpowder = 11, iron = 6 }, { 1, 2 } },
+    }) do
+        local key, made = "full_" .. i, { "derpy_mr_store_capacity=" .. t[3] }
+        for stem, n in pairs(t[5]) do made[#made + 1] = "derpy_mr_store_" .. stem .. "_stocked=" .. n end
+        LOC["regions_onscreen_" .. key], BUNDLED[key] = t[1], {}
+        for _, n in ipairs(t[6]) do BUNDLED[key][DERPY_MR_STORES_BUNDLES[n].key] = true end
+        regions[i] = region(key, 900 + i, t[2], t[3], t[4], table.concat(made, ","))
+    end
+    FACTIONS.fac_a = faction("fac_a", regions)
+    EDICT_NOW, EDICT_WAIT, EDICT_EATS = {}, { roads = 4 }, true
+    DERPY_MR_FLOWS = setmetatable({ rates = function() return { actions = true, army_provisions = true } end,
+                                    provision_spare = function(_, k) return spare[k] or 0 end }, { __index = EDICT_FLOWS(DERPY_MR_FLOWS) })
+    for _, view in ipairs({ "goods", "settlements" }) do
+        S.view, S.focus = view, nil
+        S.show(true); dump("full_" .. view); S.show(false)
+    end
+end)()
 -- NOTHING KEPT, the whole module (the 1.0 live pass, 2026-11-02): once every test above has run, no engine interface
 -- is reachable from S through its tables or its functions' upvalues. A stub interface stands in for the engine's
 -- userdata: a table with its own is_null_interface.
@@ -3249,7 +3578,8 @@ do
         if seen[v] then return end
         if type(v) == "table" then
             seen[v] = true
-            if type(rawget(v, "is_null_interface")) == "function" then found[#found + 1] = path; return end
+            local weak = getmetatable(v); if weak and rawget(weak, "__mode") == "k" then return end   -- F.item's: it keeps no item
+            if type(rawget(BORROWED.raw(v), "is_null_interface")) == "function" then found[#found + 1] = path; return end
             for k, x in pairs(v) do walk(x, path .. "." .. tostring(k)) end
         elseif type(v) == "function" then
             seen[v] = true
@@ -3274,4 +3604,6 @@ do
     eq(six:find("more than 6 turns,", 1, true) ~= nil, true, "a longer reach is plural")
 end
 
+assert(#TRAPS == 0, "the engine cannot take: " .. tostring(TRAPS[1]))
+assert(#BORROWED == 0, "a list item used after its list was collected (F.item): " .. tostring(BORROWED[1]))
 print("harness ok")

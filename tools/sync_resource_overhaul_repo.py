@@ -91,6 +91,9 @@ def manifest(root=ROOT):
         "gen_guilds_emitter.py",            # sync_derpy_hub builds the hub's .twui.xml with it
         "preview_guilds_panel.py",          # the .twui.xml reader both selftests use
         "preview_resource_vault.py",        # draws every Vault tab from the shipped Lua
+        "read_cuf.py",                      # the preview and gen_mr_ui measure text in CA's own fonts with it
+        "make_mr_vault_art.py",             # draws the Vault's dots and bar fills (output not published)
+        "check_lua_api.py",                 # --pack runs it on every script
         # the trade routes on the campaign map (2026-10-21 on)
         "build_mr_terrain_routes.py",       # route runtime, dash/vehicle/icon scenes, the grids
         "campaign_route_paths.py",          # reads the installed map's pathfinding grid

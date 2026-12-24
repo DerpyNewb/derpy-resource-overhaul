@@ -8,11 +8,47 @@ local function eq(a, b, what)
 end
 
 local NULL = { is_null_interface = function() return true end }
+-- AN ITEM LIVES IN ITS LIST'S MEMORY, as in the engine: item_at hands out a pointer into the list, so once the collector
+-- frees the list the item reads whatever took its place. Measured 2026-12-24: a settlement returned past its list came
+-- back as another faction's, and a 72-settlement empire's Vault crashed. Here such an item refuses every call.
+-- With `strict` on, the collector runs before an item is used, the first few times for each pair of the line that
+-- fetched it and the line that uses it.
+BORROWED = { strict = false, spent = {} }
+function BORROWED.check(made)
+    local spent, line = made.spent, debug.getinfo(3, "l").currentline
+    if (spent[line] or 0) >= 3 then return end
+    spent[line] = (spent[line] or 0) + 1
+    collectgarbage()
+end
 local function list(items)
-    return { num_items = function() return #items end,
-             item_at = function(_, i) return items[i + 1] end,
+    local life, dead, given = newproxy(true), {}, {}
+    getmetatable(life).__gc = function() dead.yes = true end
+    return { life = life, num_items = function() return #items end,
+             item_at = function(_, i)
+                 local x = items[i + 1]
+                 if type(x) ~= "table" then return x end
+                 if not (given[i] and given[i].x == x) then
+                     local made
+                     if BORROWED.strict then
+                         local at = debug.getinfo(2, "l").currentline .. " " .. (debug.getinfo(3, "l") or { currentline = 0 }).currentline
+                         BORROWED.spent[at] = BORROWED.spent[at] or {}
+                         made = { spent = BORROWED.spent[at] }
+                     end
+                     given[i] = { x = x, item = setmetatable({}, { __newindex = x, __index = function(_, k)
+                         if made then BORROWED.check(made) end
+                         if dead.yes then
+                             BORROWED[#BORROWED + 1] = tostring(k) .. debug.traceback("", 2)
+                             error("a list item used after its list was collected: " .. tostring(k), 2)
+                         end
+                         return x[k]
+                     end }) }
+                 end
+                 return given[i].item
+             end,
              is_empty = function() return #items == 0 end }
 end
+-- the stub itself, for a check that compares two interfaces by identity
+function BORROWED.raw(x) local m = type(x) == "table" and getmetatable(x); return m and m.__newindex or x end
 
 -- ---- the world --------------------------------------------------------------------------
 -- A region's stores are r.held (stem -> n), every store r.cap big. r.readable = false is a
@@ -1237,18 +1273,19 @@ eq(DERPY_MR_FLOWS_DEFAULTS.army_provisions, true, "new campaigns enable provisio
 -- and R.SETS, in that order (build_mr_terrain_routes --selftest compares the Lua to the scenes)
 local LINES = { route_size = { "small", "normal", "large", default = "small" },
                 route_colours = { "default", "bright", "pale", "colourblind", default = "default" } }
+-- THE PANEL'S SIZE AND DESIGN change this screen alone: open in a campaign, and each player's own
+LINES.panel = { ui_size = { "small", "medium", "large", default = "medium" }, panel_design = { "rail", "louie", "classic", default = "rail" } }
 for k, o in pairs(opt) do
     if LINES[k] then
         eq(o.locked, nil, "a campaign leaves " .. k .. " open")
         eq(table.concat(o.values, ","), table.concat(LINES[k], ","), k .. "'s choices, in the scenes' order")
         eq(o.value, LINES[k].default, k .. "'s default"); eq(o.flagged, LINES[k].default, "and the list marks it")
         eq(F.mct(k), LINES[k].default, "F.mct reads " .. k)
-    elseif k == "ui_size" then
-        -- THE PANEL SIZE changes this screen alone: open in a campaign, and each player's own
-        eq(o.locked, nil, "a campaign leaves the panel size open")
-        eq(o.global, true, "the panel size is each player's own in multiplayer")
-        eq(table.concat(o.values, ","), "small,medium,large", "the panel size's choices")
-        eq(o.value, "medium", "Medium by default"); eq(o.flagged, "medium", "and the list marks it")
+    elseif LINES.panel[k] then
+        eq(o.locked, nil, "a campaign leaves " .. k .. " open")
+        eq(o.global, true, k .. " is each player's own in multiplayer")
+        eq(table.concat(o.values, ","), table.concat(LINES.panel[k], ","), k .. "'s choices")
+        eq(o.value, LINES.panel[k].default, k .. "'s default"); eq(o.flagged, LINES.panel[k].default, "and the list marks it")
     elseif k == "vanilla_supply_lines" then
         -- NEVER LOCKED, NEVER FROZEN: read on every call in single player (flows.lua F.vanilla_supply)
         eq(o.locked, nil, "a campaign leaves the vanilla supply lines box open")
@@ -1284,7 +1321,7 @@ do
     MCT.derpy_more_resources = page0
 end
 eq(opt.route_size ~= nil and opt.route_colours ~= nil, true, "both line options are on the page")
-eq(opt.ui_size ~= nil, true, "the panel size is on the page")
+eq(opt.ui_size ~= nil and opt.panel_design ~= nil, true, "the panel size and design are on the page")
 eq(opt.vanilla_supply_lines ~= nil, true, "the vanilla supply lines box is on the page")
 opt.route_colours.value = "pale"; eq(F.mct("route_colours"), "pale", "a change reaches the map's next redraw")
 opt.route_colours.value = "default"
@@ -1523,6 +1560,13 @@ local p = F.send_plan(sP.iface, "s3", "coal")
 eq(p.from:name(), "s1", "from the fullest other store, never the target's own fuller one")
 eq(p.n, 12, "the most whose arrival fits: 12 sent")
 eq(p.got, 10, "12 less 2 lost (10% rounded up) = 10, the free space")
+do
+    local seen, read_again = F.stock_views(sP.iface), F.stock_views
+    F.stock_views = function() error("the realm was read a second time") end
+    p = F.send_plan(sP.iface, "s3", "coal", seen)
+    F.stock_views = read_again
+end
+eq(p.from:name() .. " " .. p.n .. " " .. p.got, "s1 12 10", "the same plan from a reading of the realm handed in")
 TURN = 20
 F.request("sP", "send", "coal", "s3")
 eq(s1.held.coal, 38, "the source loses what was sent at once"); eq(s3.held.coal, 190, "and nothing arrives yet")
@@ -2769,7 +2813,7 @@ eq(#ERRORS, 0, "no script errors in phase 5: " .. table.concat(ERRORS, "; "))
                     local s = { x = x, y = 0, escort = esc }
                     local o1, m1 = old_captor(ow.iface, s)
                     local o2, m2 = F.captor(ow.iface, s)
-                    eq(o2 == o1 and m2 == m1, true, ow.name .. " at " .. x .. " escort '" .. esc .. "': the same captor as the walk")
+                    eq(BORROWED.raw(o2) == BORROWED.raw(o1) and BORROWED.raw(m2) == BORROWED.raw(m1), true, ow.name .. " at " .. x .. " escort '" .. esc .. "': the same captor as the walk")
                     seen = seen + 1; if o1 then hits = hits + 1 end
                 end
             end
@@ -5059,6 +5103,27 @@ end)()
     s3.hp, s2.hp = 10, 10; DESERTED = {}
     TURN = 9205; F.provisions_turn(f.iface)
     eq(DESERTED[1] and DESERTED[1].key, "hg_a", "a tie for weakest goes by key")
+    do
+        local art, cav, inf = soldier({ key = "a_art", value = 800 }), soldier({ key = "b_cav", value = 1200 }),
+            soldier({ key = "c_inf", value = 325 })
+        local strengths = F.state.repl_h
+        F.state.repl_h = {}
+        local a = force(903, { soldier({ caste = "lord", key = "a_lord", value = 1 }), art, cav, inf })
+        local function leaves(x, y, z)
+            art.hp, cav.hp, inf.hp, DESERTED = x, y, z, {}
+            F.hunger_losses(f.iface, a.iface, 5)
+            return #DESERTED == 1 and DESERTED[1].key or #DESERTED
+        end
+        eq(leaves(75, 75, 75), "c_inf", "of units as weak as each other the cheapest deserts, whatever its key")
+        eq(leaves(9.375, 8.333, 10), "c_inf", "a crew the engine rounds below the rest is no weaker than they are")
+        eq(leaves(75, 65, 75), "c_inf", "one turn's hunger behind is as weak")
+        eq(leaves(75, 64, 75), "b_cav", "further behind, the weakest deserts at any cost")
+        inf.value = 800
+        eq(leaves(74, 90, 73), "c_inf", "of two at one cost the weaker deserts")
+        eq(leaves(73, 90, 73), "a_art", "and of two alike the first by key")
+        table.remove(f.armies); forces[903], F.state.army_issued["903"] = nil, nil
+        F.state.repl_h, DESERTED = strengths, {}
+    end
     -- WELL FED: no missed meal and five meals still carried after eating
     b.goods = { grain = 6 }; DESERTED = {}
     TURN = 9206; F.provisions_turn(f.iface)
@@ -9368,6 +9433,19 @@ end)()
     eq(#ERRORS, n0, "no script errors: " .. table.concat(ERRORS, "; ", n0 + 1))
 end)()
 
+-- WHAT IS HANDED OUT PAST ITS LIST (F.item), for the two pickers no test above reaches
+;(function()
+    local f = faction("li1")
+    eq(F.capital(f.iface), nil, "a faction with no settlement has no capital")
+    own(f, region("li1A", 0, 20000, 2000, {}))
+    eq(F.capital(f.iface):name(), "li1A", "a faction with no home region uses the settlement it has")
+    eq(F.event_army(f.iface), nil, "nor an army for an event")
+    f.armies = { field(f, 0, 20000, 35001) }
+    local army = F.event_army(f.iface)
+    eq(select("#", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), 10, "writes over the registers that call left its list in")
+    eq(army:command_queue_index(), 36001, "its army is picked")
+end)()
+
 -- NOTHING KEPT, the whole module: once every test above has run, no engine interface is reachable from F through its
 -- tables or its functions' upvalues. A stub interface stands in for the engine's userdata: a table with its own
 -- is_null_interface.
@@ -9377,7 +9455,8 @@ end)()
         if seen[v] then return end
         if type(v) == "table" then
             seen[v] = true
-            if type(rawget(v, "is_null_interface")) == "function" then found[#found + 1] = path; return end
+            local weak = getmetatable(v); if weak and rawget(weak, "__mode") == "k" then return end   -- F.item's: it keeps no item
+            if type(rawget(BORROWED.raw(v), "is_null_interface")) == "function" then found[#found + 1] = path; return end
             for k, x in pairs(v) do walk(x, path .. "." .. tostring(k)) end
         elseif type(v) == "function" then
             seen[v] = true
@@ -9845,4 +9924,5 @@ end)()
     F.state, F.started = old, started
 end)()
 
+assert(#BORROWED == 0, "a list item used after its list was collected (F.item): " .. tostring(BORROWED[1]))
 print("harness ok")

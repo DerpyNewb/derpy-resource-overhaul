@@ -660,9 +660,9 @@ With **Hunger weakens armies** on (the default for new campaigns since 2026-11-1
 | First | Warning |
 | Second | "Short rations": every soldier unit loses 5% of its full strength each turn |
 | Third and fourth | "Starving": 10% a turn, and the army keeps nothing it regains (see Replenishment costs goods) |
-| Fifth and later | As the third, and the weakest soldier unit deserts each turn |
+| Fifth and later | As the third, and one soldier unit deserts each turn: the cheapest of the weakest |
 
-Hunger never takes a unit below 10% strength, and a unit already below that loses nothing more. Lords' and heroes' units are spared. The deserter is the unit with the lowest strength, ties broken by unit key. `cm:remove_unit_from_character` removes the *first* unit of that key in the army, so of two alike the one that leaves may be the stronger. The two bundles carry no effect and only name the state. The army-food message names the new rule, and a desertion turn says units deserted.
+Hunger never takes a unit below 10% strength, and a unit already below that loses nothing more. Lords' and heroes' units are spared. The deserter is the cheapest unit (custom battle cost) among those within 10 points of the weakest, then the weaker, then the first by unit key (since 2026-12-22, `TRADE_RESOURCES.md` §92; until then the lowest reading left, ties by key, which took artillery and cavalry first). `cm:remove_unit_from_character` removes the *first* unit of that key in the army, so of two alike the one that leaves may be the stronger. The two bundles carry no effect and only name the state. The army-food message names the new rule, and a desertion turn says units deserted.
 
 The rule exists because the old penalties were percentages that a priest's replenishment or a lord's movement skills cancelled (Workshop comment, 2026-11-16). With the switch off, which an older save keeps, the old table applies:
 
@@ -827,7 +827,7 @@ Update this document when mechanics change; keep detailed test transcripts and d
 
 ### Trade route visibility and cart resources (2026-10-23)
 
-MCT > Resource Overhaul > Trade route lines has live visibility switches for agreements, standing contracts, travelling shipments, moving carts and resource icons. Resource import/export switches filter permitted trade directions. Existing shipments still complete and remain visible unless shipment visuals are hidden. Agreement cart icons use permitted resources with available surplus; contract/shipment carts use their assigned resource. Decorative carts do not move additional stock. Empty returns carry no icon. Both maps use the filtered roads; 3D traffic remains single player only. See [the current filters/icons record](sessions/HANDOFF_20261023_TRADE_ROUTE_FILTERS_AND_ICONS.md).
+MCT > Resource Overhaul > Trade route lines has live visibility switches for agreements, standing contracts, travelling shipments, moving carts and resource icons. Resource import/export switches filter permitted trade directions. Existing shipments still complete and remain visible unless shipment visuals are hidden. Agreement cart icons use permitted resources with available surplus; contract/shipment carts use their assigned resource. A cart keeps its icon until it arrives, even when the goods on offer change on the way, unless a trade switch stops that good (since 2026-12-22). Decorative carts do not move additional stock. Empty returns carry no icon. Both maps use the filtered roads; 3D traffic remains single player only. See [the current filters/icons record](sessions/HANDOFF_20261023_TRADE_ROUTE_FILTERS_AND_ICONS.md).
 
 Import and export carts now keep opposite sides of the shared road. Two-way goods queue vehicles at both endpoints; straight and ordinary curved corridors permit passing. Same-direction carts keep four hexes apart along shared hexes. A cart in the opposite lane does not block, and narrow sharp bends still take one cart at a time ([many partners](sessions/HANDOFF_20261023_MANY_PARTNERS_TRAFFIC.md)). The centre dash line and economic delivery paths remain unchanged. [Lane implementation and tests](sessions/HANDOFF_20261023_TRADE_ROUTE_LANES.md).
 

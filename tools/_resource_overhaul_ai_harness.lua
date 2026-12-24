@@ -7,6 +7,20 @@ local TURN = 1
 local BUILT, UPGRADED = {}, {}
 local REFUSE = false             -- the engine places nothing
 
+-- an item dies with its list, as in the engine (F.item in the flows script); collected before every read here
+local function list(items)
+    local life, dead = newproxy(true), {}
+    getmetatable(life).__gc = function() dead.yes = true end
+    return { life = life, num_items = function() return #items end, item_at = function(_, i)
+        local x = items[i + 1]
+        return setmetatable({}, { __newindex = x, __index = function(_, k)
+            collectgarbage()
+            assert(not dead.yes, "a list item used after its list was collected")
+            return x[k]
+        end })
+    end }
+end
+
 local function slot(name, kind)
     local s = { name_ = name, kind = kind or "secondary" }
     s.has_building = function() return s.name_ ~= nil end
@@ -27,9 +41,7 @@ local function region(key, tier, buildings)
     r.name = function() return key end
     r.settlement = function() return { primary_slot = function() return { building = function()
         return { building_level = function() return tier end } end } end } end
-    r.slot_list = function() return {
-        num_items = function() return #r.slots end,
-        item_at = function(_, i) return r.slots[i + 1] end } end
+    r.slot_list = function() return list(r.slots) end
     REGIONS[key] = r
     return r
 end
@@ -41,9 +53,7 @@ local function faction(name, culture, gold, regions, human)
     f.treasury = function() return f.gold end
     f.is_human = function() return human == true end
     f.is_dead = function() return false end
-    f.region_list = function() return {
-        num_items = function() return #regions end,
-        item_at = function(_, i) return regions[i + 1] end } end
+    f.region_list = function() return list(regions) end
     return f
 end
 

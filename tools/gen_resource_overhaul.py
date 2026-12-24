@@ -29,6 +29,7 @@ Packing (--pack) goes through rpfm_server, which starts itself; it packs the TSV
 import collections, functools, io, json, math, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_lua_api
 import read_vanilla_db as rvd
 import survey_resource_map as srm
 
@@ -3496,11 +3497,19 @@ function MR_AI.tier(region)
     return ok and t or 0
 end
 
+-- An item returned past its list needs the list kept: see F.item in derpy_more_resources_flows.lua.
+local HELD = setmetatable({}, { __mode = "k" })
+function MR_AI.item(list, i)
+    local x = list:item_at(i)
+    HELD[x] = list
+    return x
+end
+
 -- The slot holding this chain in the region, and its level.
 function MR_AI.find(region, chain)
     local slots = region:slot_list()
     for i = 0, slots:num_items() - 1 do
-        local s = slots:item_at(i)
+        local s = MR_AI.item(slots, i)
         if s:has_building() then
             local n = MR_AI.level_in(chain, s:building():name())
             if n then return s, n end
@@ -3522,7 +3531,7 @@ end
 function MR_AI.free(region)
     local slots = region:slot_list()
     for i = 0, slots:num_items() - 1 do
-        local s = slots:item_at(i)
+        local s = MR_AI.item(slots, i)
         if s:active() and not s:has_building() and not s:is_working() and s:type() == "secondary" then
             return s
         end
@@ -3538,7 +3547,7 @@ function MR_AI.options(faction)
         local chain = (MR_AI.CHAIN[good] or {})[culture]
         if chain then
             for i = 0, regions:num_items() - 1 do
-                local r = regions:item_at(i)
+                local r = MR_AI.item(regions, i)
                 if MR_AI.REGIONS[good][r:name()] then out_[#out_ + 1] = { good, chain, r } end
             end
         end
@@ -4842,6 +4851,8 @@ def pack(t, frag=FRAG):
         import sync_derpy_hub
         drift = gen_mr_ui.stale() + sync_derpy_hub.check()
         assert not drift, "stale - run py tools/gen_resource_overhaul.py and py tools/sync_derpy_hub.py: %s" % drift
+        scripts = [AI_LUA] + [os.path.join(PACK, *p.split("/")) for p in gen_mr_ui.pack_paths() if p.endswith(".lua")]
+        assert check_lua_api.main(scripts) == 0, "a script makes a call the game cannot take, listed above"
         gen_mr_ui.selftest()
         icons += gen_mr_ui.pack_paths() + [d for _s, d in sync_derpy_hub.pack_files("mr")] + list(gen_mr_ui.STATIC_ART)
         import build_mr_terrain_routes

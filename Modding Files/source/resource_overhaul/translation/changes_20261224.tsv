@@ -1,0 +1,35 @@
+change	key	english	old_key	old_english
+edited	mct_derpy_more_resources_vanilla_supply_lines_tooltip	Ticked: the game's own supply lines stay. Each army after your first makes every army cost more upkeep. This mod's roads still carry food to your armies but add no upkeep. Unticked: this mod's supply lines replace them. Races whose armies carry no food keep the game's own rule. So does every race when Carried army provisions or Army supply lines is off. You can change this during a campaign. In multiplayer it is always unticked.	mct_derpy_more_resources_vanilla_supply_lines_tooltip	Ticked: the game's own supply lines stay. Each army after your first makes every army cost more upkeep. This mod's roads still carry food to your armies but add no upkeep. Unticked: this mod's supply lines replace them. Races whose armies carry no food keep the game's own rule. So does every race when Army provisions or Army supply lines is off. You can change this during a campaign. In multiplayer it is always unticked.
+edited	mct_derpy_more_resources_supply_lines_tooltip	Each of your armies draws supplies from one of your settlements along a road. The further the road, the more it costs to keep the carts moving. A cut road brings no supplies, and foraging and buying from the locals costs the most. Armies in your own settled land need no road. Land you took in the last few turns feeds no army yet. Turns to settle new land sets how many. With Carried army provisions off or Vanilla supply lines ticked, the roads add no upkeep.	mct_derpy_more_resources_supply_lines_tooltip	Each of your armies draws supplies from one of your settlements along a road. The further the road, the more it costs to keep the carts moving. A cut road brings no supplies, and foraging and buying from the locals costs the most. Armies in your own settled land need no road. Land you took in the last few turns feeds no army yet. Turns to settle new land sets how many. With Army provisions off or Vanilla supply lines ticked, the roads add no upkeep.
+new	derpy_mr_ui_a928b3229d	Food to spare		
+new	derpy_mr_ui_983f60ba23	It can spare {1} provisions for an army.\nIt keeps {2} turns of the food it eats and uses.		
+new	derpy_mr_ui_8b9f43b33b	This army already carries all the food it can.		
+new	derpy_mr_ui_ab75f49bb9	It eats {1}{2} a turn.		
+new	derpy_mr_ui_cf560daba3	Standing in {1}. {2}		
+new	derpy_mr_ui_5237a17a54	In your own lands		
+new	derpy_mr_ui_bf4388d89b	Upkeep +{1}%		
+new	derpy_mr_ui_1b1ba64320	From {1}, upkeep +{2}%		
+new	derpy_mr_ui_4288e091a8	Supply		
+new	derpy_mr_ui_8998f1b123	Food carried		
+new	derpy_mr_ui_9535c92996	{1} left		
+new	derpy_mr_ui_6c8e8b5b7f	On its way		
+new	derpy_mr_ui_6adf97f83a	None		
+new	derpy_mr_ui_5f3a113b22	Arrives on turn {1}		
+new	derpy_mr_ui_88616ab9f3	From {1}		
+new	derpy_mr_ui_5d809fb781	It refills to 5 turns of provisions after eating		
+new	derpy_mr_ui_67ebe768dd	Two meals of rations at most, for {1} gold		
+new	derpy_mr_ui_77b4846474	[[col:red]]{1} has no food to spare[[/col]]		
+new	derpy_mr_ui_03643b4eb2	Fills the army to 10 turns of provisions from {1}		
+new	derpy_mr_ui_1adfb0326b	This army cannot load here		
+new	derpy_mr_ui_b4cdea09db	From {1} in {2}		
+new	derpy_mr_ui_3a64de838c	Puts the provisions back into {1} and pauses the refill		
+new	derpy_mr_ui_236ab1ddd8	Only in one of your settlements		
+new	derpy_mr_ui_416293f506	[[col:red]]{1} in a row[[/col]]		
+new	mct_derpy_more_resources_panel_design_text	Panel design		
+new	mct_derpy_more_resources_panel_design_tooltip	Sets how the Resource Vault looks. The new look shows the next time you open the Vault.		
+new	mct_derpy_more_resources_panel_design_rail_text	Side tabs		
+new	mct_derpy_more_resources_panel_design_rail_tooltip	The tabs run down the left side, and a bar shows how full each store is.		
+new	mct_derpy_more_resources_panel_design_louie_text	Louie04k		
+new	mct_derpy_more_resources_panel_design_louie_tooltip	Picture tabs, cards and larger buttons. The layout is based on Louie04k's Resource Vault submod.		
+new	mct_derpy_more_resources_panel_design_classic_text	Original		
+new	mct_derpy_more_resources_panel_design_classic_tooltip	One table on each tab.		

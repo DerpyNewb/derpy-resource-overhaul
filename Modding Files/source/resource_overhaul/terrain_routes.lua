@@ -1084,9 +1084,10 @@ function R.refresh(moved)
                 trip.goods=goods
                 trip.factions=route.origins or trip.factions
                 if trip.stem and goods then
-                    local allowed=false
-                    for _,stem in ipairs(goods[trip.reverse and 2 or 1]) do if stem==trip.stem then allowed=true end end
-                    if not allowed then trip.stem=nil end
+                    local F,ends,way,listed=DERPY_MR_FLOWS,trip.factions,trip.reverse and 2 or 1,false
+                    for _,stem in ipairs(goods[way]) do if stem==trip.stem then listed=true end end
+                    if not listed and (not F or not ends or F.stopped(ends[way],'export',trip.stem)
+                        or F.stopped(ends[3-way],'import',trip.stem)) then trip.stem=nil end
                 end
                 traffic[#traffic+1]=trip
             end

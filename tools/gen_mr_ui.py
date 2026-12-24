@@ -43,7 +43,9 @@ FLOWS_HARNESS = os.path.join(ROOT, "tools", "_resource_overhaul_flows_harness.lu
 MCT_REL = "Modding Files/pack/script/mct/settings/derpy_more_resources.lua"
 # Art the script swaps in at runtime that this generator does not write and CA does not ship: packed by
 # gen_resource_overhaul.pack() from Modding Files/pack/. Missing from the 2026-11-09 --pack build until listed here.
-STATIC_ART = ("ui/skins/default/derpy_mr_provisions.png",)
+STATIC_ART = ("ui/skins/default/derpy_mr_provisions.png",) + tuple(
+    "ui/derpy_mr/%s_%s.png" % (k, c) for c in ("home", "good", "low", "bad") for k in ("dot", "fill")) + (
+    "ui/derpy_mr/fill_stock.png",)                                                                       # make_mr_vault_art.py
 
 # ARMY SUPPLY LINES (design 2026-11-08, sections 4 and 5b): frozen like the rest, but drawn in the "army_supply"
 # section of the MCT page beside the vanilla box. 40 hexes a turn (flows.lua F.ROAD_PER_TURN).
@@ -64,7 +66,7 @@ SUPPLY_LINES_SWITCH = ("supply_lines", "Army supply lines",
     "costs to keep the carts moving. A cut road brings no supplies, and foraging and buying from the locals costs the "
     "most. Armies in your own settled land need no road. Land you "
     "took in the last few turns feeds no army yet. Turns to settle new land sets how many. "
-    "With Army provisions off or Vanilla supply lines ticked, the roads add no upkeep.", True)
+    "With Carried army provisions off or Vanilla supply lines ticked, the roads add no upkeep.", True)
 LAND_CORRUPT_DEFAULT = 20
 LAND_PURE_DEFAULT = 20
 LAND_SWITCHES = (
@@ -683,7 +685,7 @@ L = {
     "CHAR_W": 7,
     # A ROW'S THREE POLICY BUTTONS: the stock rules' widths (the trade_focus columns), and an edict
     # choice's on the Resources tab, where columns 3-5 are 100, 110 and 240 wide (Part B)
-    "POLICY_W": (90, 130, 114), "EDICT_W": 100,
+    "POLICY_W": (114, 130, 114), "EDICT_W": 100,
     # ZOOM (asked 2026-10-04): round + and - buttons on the map's bottom-right corner (CA's small
     # round button, the Close button's art; CA ships no minus icon, so both are text), a step of
     # MAP_ZOOM_STEP around the spot in the middle of the box. Closest: MAP_ZOOM_MAX pixels per picture pixel (the
@@ -725,7 +727,8 @@ L = {
     # A SETTLEMENTS ROW SHOWS UP TO ICONS GOODS before its name, ICON_PITCH apart; the name moves
     # right past them. ponytail: a long name with four icons runs toward the Level column, whose
     # right-aligned digits leave room; measure in game if one collides.
-    "ICONS": 4, "ICON_PITCH": 26,
+    # With the food column a fourth would leave the name 114px, and a third of CA's settlement names are longer.
+    "ICONS": 4, "FOOD_ICONS": 3, "ICON_PITCH": 26,
     # THE USING COLUMN (phase 4): up to USING bundle icons in a Settlements row's third column
     "USING": 4,
     # A NAMED RECIPE'S PRICE (workshop expansion spec section 4): up to four goods from the Workshop's
@@ -751,11 +754,15 @@ L = {
         # column 2 is 96 wide for an edict's "Wait 10 turns" (Part B); 3-5 hold its three buttons
         "goods": ((36, 204, "left"), (244, 96, "right"), (344, 100, "right"), (448, 110, "right"),
                   (562, 234, "right")),
-        "focus": ((36, 230, "left"), (276, 120, "right"), (406, 90, "right"), (506, 80, "right"),
+        "focus": ((36, 216, "left"), (256, 122, "right"), (386, 98, "right"), (496, 90, "right"),
                   (596, 204, "left")),
         "settlements": ((36, 230, "left"), (276, 46, "right"), (330, 90, "left"), (430, 80, "right"),
                         (520, 280, "right")),
-        "trade_focus": ((36, 240, "left"), (286, 150, "left"), (446, 90, "centre"), (546, 130, "centre"), (686, 114, "centre")),
+        # and with the food an army could take there (asked for on the Workshop, 2026-12-22): six, the last wide
+        # enough for "Griffon and Pegasus Feathers 100%", 245 in body_12
+        "settlements_food": ((36, 192, "left"), (232, 38, "right"), (278, 90, "left"), (374, 72, "right"),
+                             (452, 98, "right"), (556, 246, "right")),
+        "trade_focus": ((36, 240, "left"), (286, 132, "left"), (424, 114, "centre"), (546, 130, "centre"), (686, 114, "centre")),
         "trade": ((36, 230, "left"), (276, 60, "right"), (346, 90, "centre"), (446, 90, "centre"),
                   (546, 254, "left")),
         # the Spending tab: a capital's four supply boxes in 2-5; a shipment's from, to and turn in
@@ -764,8 +771,8 @@ L = {
                      (672, 128, "centre")),
         # the Workshop: name, what it gives, the rare good's price and the bulk's, each after its
         # icon (rc.lead), Buy in 5
-        "workshop": ((36, 210, "left"), (252, 200, "left"), (458, 100, "left"), (564, 98, "left"),
-                     (668, 132, "left")),
+        "workshop": ((34, 218, "left"), (254, 215, "left"), (472, 98, "left"), (572, 98, "left"),
+                     (672, 130, "left")),
         # an upgrade's settlements, Buy here in 5
         "workshop_focus": ((36, 300, "left"), (344, 120, "left"), (472, 100, "left"), (580, 60, "left"),
                            (668, 132, "left")),
@@ -782,6 +789,7 @@ L = {
     "HEAD_CHAR_W": 8,
 }
 COLS = L["VIEWS"]["goods"]      # what the .twui.xml is built with; the Lua resizes per view
+CELLS = max(len(c) for c in L["VIEWS"].values())   # the text cells a row and the header line carry
 
 # CA's own icon for each of its 17 goods (the Exchange's EX.INFO). Five filenames do not match
 # the good: res_rom_lead is Salt, res_rom_glass is Dwarf Beer, res_rom_textiles is Pottery.
@@ -834,7 +842,7 @@ SND_OPEN = "UI_GBL_TMP_Round_Medium_Button"
 SND_SMALL = "UI_GBL_TMP_Round_Small_Button"
 MUTED = "#C8B48CFF"
 BAR_COLOUR = "#C8A060DD"
-ALIGN = ("Left", "Right", "Right", "Right", "Right")
+ALIGN = ("Left", "Right", "Right", "Right", "Right", "Right")
 # CA's checkbox art: ticked is allowed, empty is stopped. The Lua swaps 0 and 1 as the tabs do.
 CHECK_ON, CHECK_ON_HOVER = "ui/skins/default/checkbox_selected.png", "ui/skins/default/checkbox_selected_hover.png"
 BAND_COLOUR = "#FFFFFF10"        # every other row, so a wide row is easy to follow across
@@ -853,13 +861,16 @@ SIZES = {
     "_sm": (6, 7, "S", {"body_10": "body_10", "body_12": "body_10", "body_16": "body_12"}),
     "_lg": (4, 3, "L", {"body_10": "body_12", "body_12": "body_16", "body_16": "body_16"}),
 }
+# the second design's title and its strong line, each one real step along CA's header list
+HEAD_FONTS = {"_sm": {"header_24_bold": "header_20_bold", "header_16_bold": "body_12"},
+              "_lg": {"header_24_bold": "header_24_bold", "header_16_bold": "header_20_bold"}}
 SIZE_NAME = {"_sm": "small", "": "medium", "_lg": "large"}
 # THE OPENER IS ON CA'S HUD, beside the resource strip, so it keeps CA's size at every panel size
 UNSIZED_FILES = ("derpy_mr_stores_button",)
 # Layout entries that are not lengths on screen: counts, ratios, map units, and MAP_FRAME_OUT, which is
 # pixels of CA's border art: a 9-slice draws its edges at the art's own size at every box size, so its
 # copper line starts 4px in at Small and Large too (check_map_frame), and 3 left the map showing past it
-UNSCALED = ("ROWS", "CHART_ROWS", "ICONS", "USING", "BARS", "CARDS", "MAP_PATH_MAX", "MAP_PATH_COLOURS",
+UNSCALED = ("ROWS", "CHART_ROWS", "TILES", "ICONS", "FOOD_ICONS", "USING", "BARS", "CARDS", "MAP_PATH_MAX", "MAP_PATH_COLOURS",
             "MAP_MIN_SPAN", "MAP_ART_ZOOM", "MAP_ZOOM_STEP", "MAP_ZOOM_MAX", "MAP_FRAME_OUT")
 # A LETTER'S WIDTH follows its font, not its box: the map's names stay body_10 at Small
 GLYPH_FONT = {"CHAR_W": "body_12", "HEAD_CHAR_W": "body_12", "MAP_CHAR_W": "body_10"}
@@ -868,6 +879,139 @@ SIZE_OPTION = ("ui_size", "Panel size",
                "the Vault. On a screen larger than 1080p the Vault grows to fit and some sizes look the same.")
 SIZE_VALUES = (("small", "Small", "A seventh smaller than Medium."), ("medium", "Medium", "The standard size."),
                ("large", "Large", "A third larger than Medium."))
+
+
+# ---- THE SECOND DESIGN, MCT's "Panel design" (author, 2026-12-23) ------------------------------------
+# Louie04k's Resource Vault submod (Workshop 3858208769) for its layout: a title with a line under it, picture
+# tabs, cards above the list, two-line rows with a wide button, the hint at the foot. The colours are CA's own
+# (author: no brown and gold): its black ground, red smoke, bronze frames and red toggles, all under
+# ui/skins/default, so the game draws the player's race's or theme's copy. The builders read these names as
+# module globals, and _skinned() swaps them, so both designs come out of one set of builders.
+# A design's files are the first's with DESIGNED_SUFFIX before the size's; the files not in DESIGNED are shared.
+DESIGNED_SUFFIX = "_v"
+DESIGNED = ("derpy_mr_stores_panel", "derpy_mr_stores_row", "derpy_mr_stores_list", "derpy_mr_stores_mapart",
+            "derpy_mr_stores_bar", "derpy_mr_stores_tile")
+DESIGNED_ONLY = ("derpy_mr_stores_tile",)      # the first design has no cards
+DESIGN_GUID = {"_v": {"": "V", "_sm": "W", "_lg": "X"}, "_r": {"": "N", "_sm": "P", "_lg": "Q"}}
+# "ui_design" until 2026-12-24, never published: MCT had saved its old default, "classic", which would beat the new one
+DESIGN_OPTION = ("panel_design", "Panel design",
+                 "Sets how the Resource Vault looks. The new look shows the next time you open the Vault.")
+DESIGN_DEFAULT = "rail"
+DESIGN_VALUES = (("rail", "Side tabs", "The tabs run down the left side, and a bar shows how full each store is."),
+                 ("louie", "Louie04k", "Picture tabs, cards and larger buttons. The layout is based on Louie04k's "
+                                       "Resource Vault submod."),
+                 ("classic", "Original", "One table on each tab."))
+_TOGGLE = "ui/skins/default/button_square_togle_%s.png"      # CA's own spelling
+_ROW_W, _ROW_W_V = 802, 870                                   # a row's width without the slider, each design
+
+
+def _spread(cols):
+    """The first design's columns, across the second's wider row."""
+    return tuple((int(round(x * _ROW_W_V / float(_ROW_W))), int(w * _ROW_W_V / float(_ROW_W)), a) for x, w, a in cols)
+
+
+DESIGN_L = dict(
+    L, SKINNED=True, W=940, H=760, PITCH=34, PITCH_TALL=58, ROWS=15, CHART_ROWS=8,
+    title=(28, 14, 720, 40), sub_title=(28, 52, 800, 22), title_back=(138, 14, 640, 40), sub_back=(138, 52, 690, 22),
+    close=(876, 24, 36, 36), back=(28, 22, 98, 42), title_rule=(14, 135, 912, 2),
+    list=(26, 172, 888, 510), head_y=146, empty=(34, 184, 872, 60), hint=(28, 710, 884, 22), foot=(26, 698, 888, 4),
+    # where a list may end: on a tab with buttons under it, and on one without
+    FOOD_ICONS=4, BOTTOM=690, BUTTON_BOTTOM=650, bulk=(26, 654, 216, 36), BULK_GAP=8,
+    map=(26, 146, 888, 500), zoom_in=(868, 572, 30, 30), zoom_out=(868, 606, 30, 30),
+    map_key={"cap": ((26, 658, 26, 26), (56, 660, 130, 22)), "town": ((206, 661, 20, 20), (232, 660, 90, 22)),
+             "cart": ((336, 657, 28, 28), (370, 660, 100, 22))},
+    cards=(34, 188, 872, 130), escort_line=(34, 150, 866, 30),
+    icon=(8, 5, 24, 24), send=(132, 28), send_tall=(152, 38), POLICY_W=(118, 136, 118), PRICE_PITCH=55,
+    row_head=(16, 5, 640, 28), row_line=(16, 31, 680, 21),
+    chart_top=(26, 450, 300, 20), bars=(26, 472, 888, 112), chart_base=(26, 584, 888, 1), chart_grid=(26, 472, 888, 1),
+    chart_from=(26, 588, 200, 20), chart_to=(714, 588, 200, 20), chart_line=(26, 612, 888, 22), BAR_W=36, BAR_PITCH=44,
+    # THE CARDS above a list, three to a line: an army's supply, an edict's three choices, a Trade tab figure
+    TILES=6, TILE_W=290, TILE_GAP=9, tiles=(26, 146),
+    TILE={"card": {"h": 104, "head": (16, 8, 258, 21), "dot": (16, 37, 14, 14), "icon": (13, 31, 26, 26),
+                   "big": (16, 29, 258, 28), "big_in": (44, 29, 230, 28), "bar": (16, 62, 258, 9), "line": (16, 75, 258, 21)},
+          "edict": {"h": 84, "big": (16, 6, 150, 28), "side": (150, 9, 124, 21), "choice": (12, 38, 86, 34), "pitch": 90},
+          "chip": {"h": 52, "icon": (12, 14, 24, 24), "head": (48, 5, 230, 21), "line": (48, 25, 230, 21),
+                   "send": (192, 10, 86, 32)}},
+    VIEWS=dict({k: _spread(v) for k, v in L["VIEWS"].items()},      # no column lines here, so Using stands clear of Level
+               settlements=((39, 250, "left"), (294, 50, "right"), (372, 98, "left"), (478, 88, "right"), (576, 294, "right")),
+               settlements_food=((39, 226, "left"), (269, 44, "right"), (334, 98, "left"), (436, 74, "right"),
+                                 (516, 102, "right"), (622, 248, "right"))))
+for _t, _name in enumerate(("goods", "settlements", "trade", "spending", "map", "workshop", "production")):
+    DESIGN_L["tab_" + _name] = (16 + 130 * _t, 82, 128, 50)
+# CA's icon for each tab, its picture's size, and the box its paint fills in it: their margins differ, so each is
+# sized and placed by its paint, TAB_PAINT across and centred TAB_ICON_Y down
+TAB_ICON = {"goods": ("icon_treasury_finance_button", 38, (7, 8, 30, 31)), "settlements": ("icon_province_view", 55, (12, 16, 44, 43)),
+            "trade": ("icon_trade", 26, (1, 1, 25, 25)), "spending": ("icon_income", 26, (2, 1, 24, 25)),
+            "map": ("icon_medium_tactical_map", 56, (12, 10, 46, 46)), "workshop": ("icon_hellforge", 55, (6, 8, 45, 48)),
+            "production": ("icon_automanage_construction", 30, (6, 7, 27, 25))}
+TAB_PAINT, TAB_ICON_Y, TAB_FOOT = 26, 16, 4
+DESIGN = {
+    "SKIN": DESIGNED_SUFFIX, "L": DESIGN_L, "COLS": DESIGN_L["VIEWS"]["goods"],
+    "PANEL_LAYERS": [PANEL_LAYERS[0],
+                     {"path": "ui/skins/default/panel_back_tile_smoke.png", "offset": (2, 4), "dw": -4, "dh": 134 - 760,
+                      "margin": 0, "dock": None}, PANEL_LAYERS[1]],
+    "BTN_BG": _TOGGLE % "active", "BTN_HOVER": _TOGGLE % "hover", "BTN_MARGIN": 8, "ROUND_SMALL": _TOGGLE,
+    "TITLE_FONT": "header_24_bold", "STRONG_FONT": "header_16_bold",
+    "DIVIDER_COLOUR": "#FFFFFF1C", "SECTION_COLOUR": "#4A0D09B8", "BAR_COLOUR": "#B8AE98E6", "FRAME_COLOUR": "#FFFFFF30",
+}
+
+# ---- THE THIRD DESIGN AND THE DEFAULT, "Side tabs" (author, 2026-12-24: "our own layout, this time its vertical tabs")
+# A rail down the left: the player's crest and the Vault's name over seven tabs, drawn as CA draws a selectable line
+# (selectable_non_button_*: a red fade, no button plate). Beside it the open tab's own name is the title, and a stock's
+# space is a bar as well as a number. Its cards and columns are the second design's.
+RAIL_SUFFIX = "_r"
+_SELECT = "ui/skins/default/selectable_non_button_%s.png"
+RAIL_L = dict(
+    DESIGN_L, RAIL=True, W=1148, H=664, PITCH=30, PITCH_TALL=56, ROWS=16, GAUGE=3, GAUGE_W=104,
+    crest=(20, 19, 46, 46), rail_title=(76, 18, 144, 48), rail_rule=(223, 6, 1, 652), rail_head=(14, 82, 202, 2),
+    title=(244, 14, 660, 38), sub_title=(244, 51, 660, 22), title_back=(244, 14, 660, 38), sub_back=(244, 51, 660, 22),
+    back=(972, 24, 106, 36), close=(1092, 24, 36, 36), title_rule=(242, 82, 888, 2),
+    list=(242, 120, 888, 480), head_y=94, empty=(250, 132, 872, 60), foot=(242, 613, 888, 4), hint=(244, 622, 884, 22),
+    BOTTOM=609, BUTTON_BOTTOM=570, bulk=(242, 574, 216, 34),
+    map=(242, 94, 888, 474), zoom_in=(1090, 494, 30, 30), zoom_out=(1090, 528, 30, 30),
+    map_key={"cap": ((242, 578, 26, 26), (272, 580, 130, 22)), "town": ((422, 581, 20, 20), (448, 580, 90, 22)),
+             "cart": ((552, 577, 28, 28), (586, 580, 100, 22))},
+    cards=(250, 136, 872, 130), escort_line=(250, 98, 866, 30), tiles=(242, 94),
+    icon=(8, 3, 24, 24), send=(132, 26), row_head=(16, 5, 640, 26), row_line=(16, 30, 680, 20),
+    chart_top=(242, 392, 300, 18), bars=(242, 412, 888, 104), chart_base=(242, 516, 888, 1), chart_grid=(242, 412, 888, 1),
+    chart_from=(242, 520, 200, 18), chart_to=(930, 520, 200, 18), chart_line=(242, 545, 888, 22))
+for _t, _name in enumerate(TAB_ICON):
+    RAIL_L["tab_" + _name] = (8, 90 + 68 * _t, 214, 66)
+RAIL_ICON, RAIL_ICON_X, RAIL_LABEL_X = 34, 35, 68
+RAIL_DESIGN = dict(
+    DESIGN, SKIN=RAIL_SUFFIX, L=RAIL_L, COLS=RAIL_L["VIEWS"]["goods"],
+    PANEL_LAYERS=[PANEL_LAYERS[0],
+                  {"path": "ui/skins/default/panel_back_tile_smoke.png", "offset": (4, 0), "dw": 220 - 1148, "dh": -4,
+                   "margin": 0, "dock": None}, PANEL_LAYERS[1]],
+    DIVIDER_COLOUR="#FFFFFF12", BAND_COLOUR="#FFFFFF0A", SECTION_ART=_SELECT % "hover_gradient", SECTION_COLOUR="#80808090",
+    TILE_LAYERS=[("panel_back_tile_stone", 5), ("panel_back_inner_frame", 12)],
+)
+SKINS = {DESIGNED_SUFFIX: DESIGN, RAIL_SUFFIX: RAIL_DESIGN}
+SKIN_NAME = {DESIGNED_SUFFIX: "Louie04k", RAIL_SUFFIX: "Side tabs"}
+SKIN, BTN_MARGIN, TITLE_FONT, STRONG_FONT = "", 0, None, None
+SECTION_ART, TILE_LAYERS = "ui/skins/default/1x1_blank_white.png", [("tooltip_frame", 12)]
+
+
+@contextlib.contextmanager
+def _skinned(skin):
+    g = globals()
+    new = SKINS.get(skin, {})
+    old = {k: g[k] for k in new}
+    g.update(new)
+    try:
+        yield
+    finally:
+        g.update(old)
+
+
+def _button(state, icon, art, paint, across, size, middle):
+    """A second-design button's layers: CA's toggle plate for the state, sliced, and an `art`-pixel picture on it whose
+    `paint` box is drawn `across` pixels wide, centred on `middle`."""
+    x0, y0, x1, y1 = paint
+    k = across / float(max(x1 - x0, y1 - y0))
+    box = int(round(art * k))
+    at = (int(round(middle[0] - (x0 + x1) * k / 2)), int(round(middle[1] - (y0 + y1) * k / 2)))
+    return [_flat(_TOGGLE % state, margin=BTN_MARGIN), _flat(icon, offset=at, dw=box - size[0], dh=box - size[1])]
 
 
 def _pt(font):
@@ -908,6 +1052,7 @@ def sized(root, sfx):
     9-slice margins are texture pixels and stay as they are."""
     import gen_mr_emitter as E
     n, d, _g, fonts = SIZES[sfx]
+    fonts = dict(fonts, **HEAD_FONTS[sfx])
 
     def z(v):
         return _z(v, n, d)
@@ -937,24 +1082,28 @@ def _emit(root, prefix, comment):
     """A builder's tree as XML, at the size being built: GUIDs MR.. at Medium, MS.. and ML.. off it."""
     import gen_mr_emitter as E
     sfx = _SIZING[0]
+    if SKIN:
+        prefix = "M" + DESIGN_GUID[SKIN][sfx] + prefix[2:]
+        comment = comment.replace("derpy:", "derpy (MCT Panel design: %s):" % SKIN_NAME[SKIN], 1)
     if sfx:
         sized(root, sfx)
-        prefix = "M" + SIZES[sfx][2] + prefix[2:]
+        prefix = prefix if SKIN else "M" + SIZES[sfx][2] + prefix[2:]
         comment += " At %s size, %d/%d." % (SIZE_NAME[sfx], SIZES[sfx][0], SIZES[sfx][1])
     E.assign(root, prefix)
     return E.layout(root, comment)
 
 
-def build_at(build, sfx):
+def build_at(build, sfx, skin=""):
     _SIZING[0] = sfx
     try:
-        return build()
+        with _skinned(skin):
+            return build()
     finally:
         _SIZING[0] = ""
 
 
-def _flat(path, colour=None, offset=(0, 0), dw=0, dh=0, dock=None):
-    return {"path": path, "offset": offset, "dw": dw, "dh": dh, "margin": 0, "dock": dock,
+def _flat(path, colour=None, offset=(0, 0), dw=0, dh=0, dock=None, margin=0):
+    return {"path": path, "offset": offset, "dw": dw, "dh": dh, "margin": margin, "dock": dock,
             "colour": colour}
 
 
@@ -975,12 +1124,17 @@ def build_panel():
     import gen_mr_emitter as E
     root = E.C("root", L["W"], L["H"])
     p = root.add(E.C("derpy_mr_stores_panel", L["W"], L["H"], layers=PANEL_LAYERS, priority=60))
-    p.add(_cell(E, "title_text", L["title"][2], L["title"][3], size=16))
+    p.add(_cell(E, "title_text", L["title"][2], L["title"][3], size=24 if SKIN else 16, fontcat=TITLE_FONT))
     p.add(E.C("title_rule", L["title_rule"][2], L["title_rule"][3], image=WHITE,
               colour_img=DIVIDER_COLOUR))
-    p.add(E.C("derpy_mr_close", 30, 30, interactive=True, sound=SND_SMALL, tooltip="Close",
-              layers=_round("active", "ui/skins/default/icon_cross_small.png", 5, "small"),
-              hover=_round("hover", "ui/skins/default/icon_cross_small.png", 5, "small")))
+    if "RAIL" in L:
+        build_rail(E, p)
+    cw, ch = L["close"][2:]
+    cross = "ui/skins/default/icon_cross_small.png"
+    x_art = (cross, 38, (11, 12, 28, 29), 18, (cw, ch), (cw / 2.0, ch / 2.0))
+    p.add(E.C("derpy_mr_close", cw, ch, interactive=True, sound=SND_SMALL, tooltip="Close",
+              layers=_button("active", *x_art) if SKIN else _round("active", cross, 5, "small"),
+              hover=_button("hover", *x_art) if SKIN else _round("hover", cross, 5, "small")))
     for name, box, tip in (
             ("derpy_mr_tab_goods", L["tab_goods"], "Resources||Every resource your settlements keep."),
             ("derpy_mr_tab_settlements", L["tab_settlements"],
@@ -996,12 +1150,23 @@ def build_panel():
             ("derpy_mr_tab_production", L["tab_production"],
              "Production||What your settlements can make from their stores, where, and what each is short of."),
             ("derpy_mr_back", L["back"], "Back to the full list.")):
-        p.add(_cell(E, name, box[2], box[3], interactive=True, image=BTN_BG,
-                    hover=[_flat(BTN_HOVER)], sound=SND_SMALL, align="Center", tooltip=tip))
+        icon = TAB_ICON.get(name[len("derpy_mr_tab_"):]) if SKIN else None
+        if icon and "RAIL" in L:
+            p.add(rail_tab(E, name, box, icon, tip))
+            continue
+        if icon:       # its picture over its name
+            art = ("ui/skins/default/%s.png" % icon[0],) + icon[1:] + (TAB_PAINT, box[2:], (box[2] / 2.0, TAB_ICON_Y))
+            tab = _cell(E, name, box[2], box[3], interactive=True, layers=_button("active", *art), hover=_button("hover", *art),
+                        sound=SND_SMALL, align="Center", tooltip=tip)
+            tab.kw.update(valign="Bottom", ty="0.00,%.2f" % TAB_FOOT)    # Center ignores the padding (in game, 2026-12-23)
+            p.add(tab)
+            continue
+        p.add(_cell(E, name, box[2], box[3], interactive=True, image=BTN_BG, imagemargin=BTN_MARGIN,
+                    hover=[_flat(BTN_HOVER, margin=BTN_MARGIN)], sound=SND_SMALL, align="Center", tooltip=tip))
     p.add(_cell(E, "sub_title", L["sub_title"][2], L["sub_title"][3], size=13, colour=MUTED))
-    for j, (_x, w, _a) in enumerate(COLS, 1):
-        p.add(_cell(E, "hdr_%d" % j, w, 22, size=12, colour=MUTED, align=ALIGN[j - 1]))
-    for j in range(2, len(COLS) + 1):
+    for j in range(1, CELLS + 1):
+        p.add(_cell(E, "hdr_%d" % j, COLS[min(j, len(COLS)) - 1][1], 22, size=12, colour=MUTED, align=ALIGN[j - 1]))
+    for j in range(2, CELLS + 1):
         p.add(E.C("hdr_line_%d" % j, 1, 22, image=WHITE, colour_img=DIVIDER_COLOUR))
     p.add(E.C("rows_holder", L["list"][2], L["list"][3]))
     # the table's frame and the rule under its header; the Lua places and sizes them
@@ -1012,11 +1177,12 @@ def build_panel():
     for d in ("export", "import"):
         for m in ("allow", "stop"):
             p.add(_cell(E, "derpy_mr_all_%s_%s" % (d, m), L["bulk"][2], L["bulk"][3], interactive=True,
-                        image=BTN_BG, hover=[_flat(BTN_HOVER)], sound=SND_SMALL, align="Center", size=12))
+                        image=BTN_BG, imagemargin=BTN_MARGIN, hover=[_flat(BTN_HOVER, margin=BTN_MARGIN)], sound=SND_SMALL,
+                        align="Center", size=12))
     import gen_resource_overhaul as G
     for name in ["derpy_mr_order_" + o[0] for o in G.ORDERS] + ["derpy_mr_sell"]:
-        p.add(_cell(E, name, L["bulk"][2], L["bulk"][3], interactive=True, image=BTN_BG,
-                    hover=[_flat(BTN_HOVER)], sound=SND_SMALL, align="Center", size=12))
+        p.add(_cell(E, name, L["bulk"][2], L["bulk"][3], interactive=True, image=BTN_BG, imagemargin=BTN_MARGIN,
+                    hover=[_flat(BTN_HOVER, margin=BTN_MARGIN)], sound=SND_SMALL, align="Center", size=12))
     # the Map tab's bottom line: its key
     for k, (icon, text) in L["map_key"].items():
         p.add(E.C("derpy_mr_mapkey_" + k, icon[2], icon[3], image=MAP_KEY_ICON[k]))
@@ -1028,9 +1194,64 @@ def build_panel():
     p.add(_cell(E, "chart_line", L["chart_line"][2], L["chart_line"][3], size=12))
     p.add(E.C("chart_base", L["chart_base"][2], L["chart_base"][3], image=WHITE, colour_img=DIVIDER_COLOUR))
     p.add(E.C("chart_grid", L["chart_grid"][2], L["chart_grid"][3], image=WHITE, colour_img=GRID_COLOUR))
+    if SKIN:
+        p.add(E.C("derpy_mr_foot", L["foot"][2], L["foot"][3], image="ui/skins/default/panel_back_divider.png"))
     return _emit(root, "MR01", "derpy: Resource Overhaul's Stores panel. Created at runtime by "
                     "script/campaign/mod/derpy_more_resources_stores.lua, which MoveTo's every "
                     "child. Generated by tools/gen_mr_ui.py; do not hand-edit.")
+
+
+def build_rail(E, p):
+    """The third design's left side under its tabs: the crest, the Vault's name, and the strip that lights the open tab,
+    which the Lua lays on it. Made before the tabs, so they draw over it."""
+    p.add(E.C("derpy_mr_crest", L["crest"][2], L["crest"][3], image=ICON_BG))
+    p.add(_cell(E, "derpy_mr_rail_title", L["rail_title"][2], L["rail_title"][3], size=16, fontcat=STRONG_FONT))
+    p.add(E.C("derpy_mr_rail_head", L["rail_head"][2], L["rail_head"][3], image="ui/skins/default/separator_line.png"))
+    p.add(E.C("derpy_mr_rail_rule", L["rail_rule"][2], L["rail_rule"][3], image=WHITE, colour_img="#8A4A2CFF"))
+    w, h = L["tab_goods"][2:]
+    p.add(E.C("derpy_mr_lit", w, h, layers=[_flat(_SELECT % "tile_bg"), _flat(_SELECT % "hover_gradient", colour="#FFFFFFB8")]))
+
+
+def rail_tab(E, name, box, icon, tip):
+    """A tab on the rail: its picture, then its name. The wash under it takes the mouse, as a row's does."""
+    w, h = box[2:]
+    k = RAIL_ICON / float(max(icon[2][2] - icon[2][0], icon[2][3] - icon[2][1]))
+    side = int(round(icon[1] * k))
+    at = (int(round(RAIL_ICON_X - (icon[2][0] + icon[2][2]) * k / 2)), int(round(h / 2.0 - (icon[2][1] + icon[2][3]) * k / 2)))
+    art = _flat("ui/skins/default/%s.png" % icon[0], offset=at, dw=side - w, dh=side - h)
+    tab = _cell(E, name, w, h, interactive=True, sound=SND_SMALL, tooltip=tip, size=16, fontcat=STRONG_FONT,
+                layers=[_flat(WHITE, colour="#00000033"), art],
+                hover=[_flat(_SELECT % "hover_gradient", colour="#FFFFFF60"), art])
+    tab.kw["tx"] = "%.2f,0.00" % RAIL_LABEL_X
+    return tab
+
+
+def row_buttons(E, r, send, policy):
+    """The buttons a row or a card carries: Send here, and the three choices."""
+    for name, width in (("derpy_mr_sendhere", send[0]),) + tuple(
+            zip(("derpy_mr_policy_minus", "derpy_mr_policy_auto", "derpy_mr_policy_plus"), policy)):
+        r.add(_cell(E, name, width, send[1], interactive=True, image=BTN_BG, imagemargin=BTN_MARGIN,
+                    hover=[_flat(BTN_HOVER, margin=BTN_MARGIN)], sound=SND_SMALL, align="Center", size=12))
+
+
+def build_tile():
+    """One card above the second design's list. The Lua shows the parts its kind has and hides the rest."""
+    import gen_mr_emitter as E
+    T, w = L["TILE"], L["TILE_W"]
+    root = E.C("root", w, T["card"]["h"])
+    frame = [_flat("ui/skins/default/%s.png" % art, margin=m) for art, m in TILE_LAYERS]
+    t = root.add(E.C("derpy_mr_stores_tile", w, T["card"]["h"], interactive=True, layers=frame))
+    t.add(_cell(E, "t_head", T["card"]["head"][2], T["card"]["head"][3], size=12, colour=MUTED))
+    t.add(_cell(E, "t_big", T["card"]["big"][2], T["card"]["big"][3], size=16, fontcat=STRONG_FONT))
+    t.add(_cell(E, "t_line", T["card"]["line"][2], T["card"]["line"][3], size=12))
+    t.add(_cell(E, "t_side", T["edict"]["side"][2], T["edict"]["side"][3], size=12, align="Right"))
+    t.add(E.C("t_dot", T["card"]["dot"][2], T["card"]["dot"][3], image=STATIC_ART[1]))
+    t.add(E.C("t_icon", T["card"]["icon"][2], T["card"]["icon"][3], image=ICON_BG))
+    t.add(E.C("t_bar", T["card"]["bar"][2], T["card"]["bar"][3], image=WHITE, colour_img="#FFFFFF24"))
+    t.add(E.C("t_fill", T["card"]["bar"][2], T["card"]["bar"][3], image=STATIC_ART[2]))
+    row_buttons(E, t, T["chip"]["send"][2:], (T["edict"]["choice"][2],) * 3)
+    return _emit(root, "MR13", "derpy: one card above the Stores panel's list. Generated by tools/gen_mr_ui.py; do not "
+                    "hand-edit.")
 
 
 def build_row():
@@ -1042,7 +1263,7 @@ def build_row():
                      layers=[_flat(WHITE, colour="#00000033")],
                      hover=[_flat(WHITE, colour="#FFFFFF22")]))
     r.add(E.C("band", w, L["PITCH"], image=WHITE, colour_img=BAND_COLOUR))
-    r.add(E.C("section_band", w, L["PITCH"] - 2, image=WHITE, colour_img=SECTION_COLOUR))
+    r.add(E.C("section_band", w, L["PITCH"] - 2, image=SECTION_ART, colour_img=SECTION_COLOUR))
     r.add(E.C("divider", w, 2, image=WHITE, colour_img=DIVIDER_COLOUR))
     r.add(E.C("icon", L["icon"][2], L["icon"][3], image=ICON_BG))
     for j in range(2, L["ICONS"] + 1):
@@ -1050,11 +1271,17 @@ def build_row():
     for j in range(1, L["USING"] + 1):
         r.add(E.C("use%d" % j, L["icon"][2], L["icon"][3], image=ICON_BG))
     r.add(E.C("fold", L["FOLD"], L["FOLD"], image=FOLD_ARROW))
-    for j, (_x, cw, _a) in enumerate(COLS, 1):
-        r.add(_cell(E, "c%d" % j, cw, 20, size=12, align=ALIGN[j - 1]))
+    for j in range(1, CELLS + 1):
+        r.add(_cell(E, "c%d" % j, COLS[min(j, len(COLS)) - 1][1], 20, size=12, align=ALIGN[j - 1]))
+    if SKIN:        # a two-line row: what it is, and a sentence under it
+        r.add(_cell(E, "head", L["row_head"][2], L["row_head"][3], size=16, fontcat=STRONG_FONT))
+        r.add(_cell(E, "line", L["row_line"][2], L["row_line"][3], size=12))
+    if "GAUGE" in L:     # how full a store is, under its number
+        r.add(E.C("gauge", 100, L["GAUGE"], image=WHITE, colour_img="#FFFFFF20"))
+        r.add(E.C("gauge_fill", 100, L["GAUGE"], image=STATIC_ART[-1]))
     for j in range(1, L["USING"] + 1):   # a named recipe's amounts, one after each use icon
         r.add(_cell(E, "pn%d" % j, L["PRICE_PITCH"] - L["ICON_PITCH"], 20, size=12, align="Left"))
-    for j in range(2, len(COLS) + 1):
+    for j in range(2, CELLS + 1):
         r.add(E.C("vline%d" % j, 1, L["PITCH"], image=WHITE, colour_img=DIVIDER_COLOUR))
     # the Trade tab's two boxes, then the Spending tab's four supply boxes
     for d in ("export", "import") + tuple(k for k, _l, _u in supply_buttons()):
@@ -1064,11 +1291,7 @@ def build_row():
     for k, _l, use in supply_buttons():
         if use:
             r.add(E.C("derpy_mr_supic_" + k, L["icon"][2], L["icon"][3], interactive=True, image=ICON_BG))
-    r.add(_cell(E, "derpy_mr_sendhere", L["send"][0], L["send"][1], interactive=True, image=BTN_BG,
-                hover=[_flat(BTN_HOVER)], sound=SND_SMALL, align="Center", size=12))
-    for action, width in zip(("minus", "auto", "plus"), L["POLICY_W"]):
-        r.add(_cell(E, "derpy_mr_policy_" + action, width, L["send"][1], interactive=True, image=BTN_BG,
-                    hover=[_flat(BTN_HOVER)], sound=SND_SMALL, align="Center", size=12))
+    row_buttons(E, r, L["send"], L["POLICY_W"])
     return _emit(root, "MR02", "derpy: one row of the Stores panel, created per row into rows_holder. "
                     "Generated by tools/gen_mr_ui.py; do not hand-edit.")
 
@@ -1077,7 +1300,8 @@ def build_button():
     import gen_mr_emitter as E
     n = L["BUTTON"]
     root = E.C("root", n, n)
-    root.add(E.C("derpy_mr_stores_button", n, n, interactive=True, sound=SND_OPEN,
+    # over CA's minimap frame (priority 1), which hid it where the frame meets the strip: seen at 1600x900, 2026-12-23
+    root.add(E.C("derpy_mr_stores_button", n, n, interactive=True, sound=SND_OPEN, priority=2,
                  tooltip=TIP_OPEN, layers=_round("active", OPENER_ICON, 10, "medium"),
                  hover=_round("hover", OPENER_ICON, 10, "medium")))
     return _emit(root, "MR03", "derpy: the button that opens the Stores panel. Generated by "
@@ -1251,8 +1475,8 @@ def build_mapart():
     # + and -, after the frame so drawn over it: the map's own controls, in its corner
     for name in ("derpy_mr_zoom_in", "derpy_mr_zoom_out"):
         clip.add(_cell(E, name, L["zoom_in"][2], L["zoom_in"][3], interactive=True, sound=SND_SMALL,
-                       align="Center", size=18, layers=[_flat(ROUND_SMALL % "active")],
-                       hover=[_flat(ROUND_SMALL % "hover")]))
+                       align="Center", size=18, layers=[_flat(ROUND_SMALL % "active", margin=BTN_MARGIN)],
+                       hover=[_flat(ROUND_SMALL % "hover", margin=BTN_MARGIN)]))
     return _emit(root, "MR11", "derpy: CA's campaign minimap under the Stores panel's Map tab. Generated "
                     "by tools/gen_mr_ui.py; do not hand-edit.")
 
@@ -1273,7 +1497,7 @@ BUILDERS = (("derpy_mr_stores_panel", build_panel), ("derpy_mr_stores_row", buil
             ("derpy_mr_stores_sp", build_sp), ("derpy_mr_stores_bar", build_bar),
             ("derpy_mr_stores_mapdot", build_mapdot), ("derpy_mr_stores_mapcart", build_mapcart),
             ("derpy_mr_stores_maplabel", build_maplabel),
-            ("derpy_mr_stores_mapart", build_mapart), ("derpy_mr_stores_card", build_card)) + tuple(
+            ("derpy_mr_stores_mapart", build_mapart), ("derpy_mr_stores_card", build_card), ("derpy_mr_stores_tile", build_tile)) + tuple(
             ("derpy_mr_stores_mappath_%d" % n, functools.partial(build_mappath, n)) for n in range(L["MAP_PATH_COLOURS"]))
 
 
@@ -1571,7 +1795,7 @@ def _dropdown_values():
     """(option, value, label, tip) of every MCT dropdown value. MCT looks a value's text up as a loc key."""
     import build_mr_terrain_routes as T
     out = [(k, v[0], v[1], v[2]) for k, _l, _t, source, _d in ROUTE_OPTIONS for v in getattr(T, source)]
-    return out + [(SIZE_OPTION[0], v, t, d) for v, t, d in SIZE_VALUES]
+    return out + [(o[0], v, t, d) for o, vs in ((SIZE_OPTION, SIZE_VALUES), (DESIGN_OPTION, DESIGN_VALUES)) for v, t, d in vs]
 
 
 def ui_loc():
@@ -1725,6 +1949,22 @@ def check_player_text():
             assert m.group(1) in made, "an MCT option names section %s before it is made: %s" % (m.group(1), line)
 
 
+def _sizes_lua(name, medium):
+    """EACH PANEL SIZE of a design: its factor (a decimal: a literal left of an operator miscompiles in the
+    game's Lua, CLAUDE.md), its .twui.xml suffix and its layout at that size."""
+    lines = ["%s = {" % name]
+    for sfx in ("_sm", "", "_lg"):
+        n, d = SIZES[sfx][:2] if sfx else (1, 1)
+        if not sfx and medium:
+            lines.append('    medium = {f = 1, suffix = "", layout = %s},' % medium)
+            continue
+        lay = scaled_layout(sfx) if sfx else L
+        lines.append('    %s = {f = %s, suffix = "%s", layout = {' % (SIZE_NAME[sfx], repr(n / float(d)) if sfx else "1", sfx))
+        lines += ["        %s = %s," % (k, _lua(lay[k])) for k in sorted(lay)]
+        lines.append("    }},")
+    return lines + ["}"]
+
+
 def header():
     lines = ["-- GENERATED by tools/gen_mr_ui.py from Modding Files/source/resource_overhaul/"
              "stores_panel.lua.",
@@ -1732,19 +1972,11 @@ def header():
              "DERPY_MR_STORES_L = {"]
     lines += ["    %s = %s," % (k, _lua(L[k])) for k in sorted(L)]
     lines.append("}")
-    # EACH PANEL SIZE: its factor (a decimal: a literal left of an operator miscompiles in the game's
-    # Lua, CLAUDE.md), its .twui.xml suffix and the layout above at that size
-    lines.append("DERPY_MR_STORES_SIZES = {")
-    for sfx in ("_sm", "", "_lg"):
-        if not sfx:
-            lines.append('    medium = {f = 1, suffix = "", layout = DERPY_MR_STORES_L},')
-            continue
-        n, d = SIZES[sfx][:2]
-        lay = scaled_layout(sfx)
-        lines.append('    %s = {f = %r, suffix = "%s", layout = {' % (SIZE_NAME[sfx], n / float(d), sfx))
-        lines += ["        %s = %s," % (k, _lua(lay[k])) for k in sorted(lay)]
-        lines.append("    }},")
-    lines += ["}", "DERPY_MR_STORES_GOODS = {"]
+    lines += _sizes_lua("DERPY_MR_STORES_SIZES", "DERPY_MR_STORES_L")
+    for skin, name in ((DESIGNED_SUFFIX, "DERPY_MR_STORES_LOUIE"), (RAIL_SUFFIX, "DERPY_MR_STORES_RAIL")):
+        with _skinned(skin):
+            lines += _sizes_lua(name, None)
+    lines.append("DERPY_MR_STORES_GOODS = {")
     lines += ['    {stem = "%s", res = "%s", icon = "%s", use = "%s", rare = %s},'
               % (s, r, i, use_of(s), _rare(s)) for s, r, i in goods()]
     lines += ["}", "DERPY_MR_CAPTURE_KIND = {"]
@@ -2019,7 +2251,7 @@ VANILLA_SUPPLY_OPTION = ("vanilla_supply_lines", "Vanilla supply lines",
     "This mod's roads still carry food to your armies but add no upkeep. "
     "Unticked: this mod's supply lines replace them. "
     "Races whose armies carry no food keep the game's own rule. "
-    "So does every race when Army provisions or Army supply lines is off. "
+    "So does every race when Carried army provisions or Army supply lines is off. "
     "You can change this during a campaign. "
     "In multiplayer it is always unticked.", False)
 
@@ -2140,6 +2372,15 @@ def mct_lua():
               for v, _t, _d in SIZE_VALUES]
     lines += ['o_size:set_default_value("medium")', 'o_size:set_assigned_section("display")',
               "o_size:set_is_global(true)"]
+    k, label, tip = DESIGN_OPTION
+    lines += ['local o_design = m:add_new_option("%s", "dropdown")' % k,
+              'o_design:set_text("%s")' % label,
+              'o_design:set_tooltip_text("%s")' % tip]
+    lines += ['o_design:add_dropdown_value("%s", "%s", "%s", %s)'
+              % (v, _dropdown_key(k, v, "text"), _dropdown_key(k, v, "tooltip"), "true" if v == DESIGN_DEFAULT else "false")
+              for v, _t, _d in DESIGN_VALUES]
+    lines += ['o_design:set_default_value("%s")' % DESIGN_DEFAULT, 'o_design:set_assigned_section("display")',
+              "o_design:set_is_global(true)"]
     # A LOCK SAVED INTO A CAMPAIGN COMES BACK ON LOAD (2026-11-24, Moonlit Rose's Workshop report): MCT's
     # Registry:load_game puts back every saved lock after this file ran, and never clears one, so a campaign saved
     # while the live settings were still locked (before 2026-11-20) loaded them greyed. MCT fires MctInitialized right
@@ -2158,10 +2399,9 @@ def mct_lua():
 def files():
     out = {}
     for name, build in BUILDERS:
-        out[UI_REL + name + ".twui.xml"] = build()
-        if name not in UNSIZED_FILES:
-            for sfx in sorted(SIZES):
-                out[UI_REL + name + sfx + ".twui.xml"] = build_at(build, sfx)
+        for skin in ([] if name in DESIGNED_ONLY else [""]) + (sorted(SKINS) if name in DESIGNED else []):
+            for sfx in [""] + ([] if name in UNSIZED_FILES else sorted(SIZES)):
+                out[UI_REL + name + skin + sfx + ".twui.xml"] = build_at(build, sfx, skin)
     out[LUA_REL] = stores_lua()
     out[FLOWS_REL] = flows_lua()
     out[MCT_REL] = mct_lua()
@@ -2204,6 +2444,7 @@ def pack_paths():
 # did not foresee simply runs when it is asked for. The unmutated harness most suites re-run at their end is one
 # run, not thirty: no suite writes a file, so its inputs cannot change within a selftest.
 _DONE, _WANT = {}, None
+_BUILT = None      # files(), built once for every run: _skinned() swaps module globals, so two threads cannot build at once
 SLOWEST_FIRST = {"stores": 0, "terrain": 1, "flows": 2}
 
 
@@ -2226,19 +2467,19 @@ def mutation_suites(*first):
         check_economy_mutations, check_provision_mutations, check_route_mutations, check_convoy_mutations,
         check_map_road_mutations, check_cargo_view_mutations, check_reach_mutations, check_drag_mutations,
         check_supply_map_mutations, check_map_cost_mutations, check_production_mutations, check_spoil_mutations,
-        check_keep_mutations, check_ai_meal_mutations, check_race_mutations, check_race_identity_mutations,
+        check_design_mutations, check_keep_mutations, check_ai_meal_mutations, check_race_mutations, check_race_identity_mutations,
         check_raiders_share_mutations, check_cove_mutations, check_mct_lock_mutations,
         check_uncharted_mutations, check_minor_mutations, check_turn_end_mutations, check_size_mutations,
         check_edict_mutations, check_toll_mutations, check_vanilla_supply_mutations, check_blockade_mutations,
         check_supply_line_mutations, check_supply_upkeep_mutations, check_supply_cart_mutations,
-        check_road_mutations, check_event_mutations, check_kept_mutations, check_smooth_mutations,
+        check_road_mutations, check_event_mutations, check_kept_mutations, check_borrowed_mutations, check_smooth_mutations,
         check_land_mutations)
 
 
 def run_suites(suites):
     """The first pass fails at once on a stale anchor, before any harness runs: it doubles as the anchor
     precheck. Every suite passes it with the stub (measured 2026-11-20), so a failure there is a real one."""
-    global _WANT
+    global _WANT, _BUILT
     _WANT = {}
     try:
         with contextlib.redirect_stdout(io.StringIO()):
@@ -2247,6 +2488,7 @@ def run_suites(suites):
         want = _WANT
     finally:
         _WANT = None
+    _BUILT = files()
     order = sorted(want, key=lambda k: SLOWEST_FIRST[k[0]])
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         for key, got in zip(order, pool.map(lambda k: want[k](), order)):
@@ -2257,6 +2499,7 @@ def run_suites(suites):
             suite()
     finally:
         _DONE.clear()
+        _BUILT = None
     print("mutation suites: %d harness runs on %d cores, %d not foreseen by the first pass"
           % (len(order), os.cpu_count(), len(_UNFORESEEN)))
 
@@ -2271,10 +2514,10 @@ def run_harness(harness=HARNESS, flows_text=None, stores_text=None, mct_text=Non
                    lambda: _run_harness_now(harness, flows_text, stores_text, mct_text))
 
 
-def _run_harness_now(harness, flows_text, stores_text, mct_text=None):
+def _run_harness_now(harness, flows_text, stores_text, mct_text=None, strict=False):
     tmp = tempfile.mkdtemp()
     try:
-        built = files()
+        built = dict(_BUILT or files())
         if flows_text is not None:
             built[FLOWS_REL] = flows_text
         if stores_text is not None:
@@ -2292,6 +2535,9 @@ def _run_harness_now(harness, flows_text, stores_text, mct_text=None):
                            ("__FLOWS__", FLOWS_REL), ("__MCT__", MCT_REL)):
             h = h.replace(token, fwd + "/" + os.path.basename(rel))
         h = h.replace("__UIDIR__", fwd)
+        if strict:
+            assert h.count("strict = false,") == 1, harness
+            h = h.replace("strict = false,", "strict = true,")
         hp = os.path.join(tmp, "harness.lua")
         with io.open(hp, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(h)
@@ -2463,7 +2709,10 @@ def check_provision_mutations():
         ("hunger ignores the floor", 'local hp = math.max(math.min(t.hp, H.floor), t.hp - loss)', 'local hp = math.max(0, t.hp - loss)'),
         ("hunger takes the general", 'if not F.CHARACTER_CASTES[u:unit_caste()] then', 'if true then'),
         ("desertion from the start", 'if short < H.desert or #troops == 0 then return 0, set end', 'if #troops == 0 then return 0, set end'),
-        ("desertion takes the strongest", 'if not worst or t.hp < worst.hp or', 'if not worst or t.hp > worst.hp or'),
+        ("desertion takes the dearest", 'if not worst or t.cost < worst.cost or', 'if not worst or t.cost > worst.cost or'),
+        ("desertion by the lowest reading alone", 'if t.hp <= low + H.starve then', 'if t.hp <= low then'),
+        ("desertion takes the cheapest however strong", 'if t.hp <= low + H.starve then', 'if true then'),
+        ("desertion at one cost takes the stronger", '(t.cost == worst.cost and (t.hp < worst.hp', '(t.cost == worst.cost and (t.hp > worst.hp'),
         ("desertion never told", '"event_feed_strings_text_derpy_mr_army_food_primary" .. (deserted > 0 and "_desert" or "")',
          '"event_feed_strings_text_derpy_mr_army_food_primary"'),
         ("never Well fed", '                cm:apply_effect_bundle_to_force(F.FED_BUNDLE, cqi, 0)\n', ''),
@@ -3649,6 +3898,8 @@ def check_sizes():
             if a == b == "body_10":
                 continue
             assert _pt(b) * d <= _pt(a) * n, "%s maps %s to %s, wider than its box at %d/%d" % (sfx, a, b, n, d)
+        for a, b in HEAD_FONTS[sfx].items():
+            assert _pt(b) * d <= _pt(a) * n, "%s maps %s to %s, wider than its box at %d/%d" % (sfx, a, b, n, d)
     built = files()
     medium = {rel: t for rel, t in built.items()
               if rel.endswith(".twui.xml") and not any(rel.endswith(s + ".twui.xml") for s in SIZES)}
@@ -3658,11 +3909,73 @@ def check_sizes():
     # EVERY PANEL FILE IS CREATED AT THE SIZE DRAWN: one created without the suffix draws Medium's box
     # inside a Large panel, and the opener created with it asks for a file that does not exist
     made = re.findall(r"CreateComponent\([^,]+, S\.PATH \.\. ([^)]+)\)", stores_lua())
-    assert len(made) == 9, made
+    assert len(made) == 10, made
     for m in made:
-        assert m.endswith(" .. S.SUFFIX") != (m == '"derpy_mr_stores_button"'), m
-    assert set(UNSCALED) | set(GLYPH_FONT) <= set(L), "a layout entry was renamed: %s" % sorted(set(UNSCALED) | set(GLYPH_FONT) - set(L))
+        name = m.split('"')[1] if '"' in m else ""         # a map part's file is named by its kind, and shared
+        want = "" if name in UNSIZED_FILES else " .. S.SKIN .. S.SUFFIX" if name in DESIGNED else " .. S.SUFFIX"
+        assert m == '"%s"%s' % (name, want) or (not name and m.endswith(want)), "%s is not created at the design and size drawn" % m
+    assert set(UNSCALED) | set(GLYPH_FONT) <= set(DESIGN_L), "a layout entry was renamed: %s" % sorted((set(UNSCALED) | set(GLYPH_FONT)) - set(DESIGN_L))
     print("panel sizes: %d files at %d sizes, fonts within their boxes" % (len(built), 1 + len(SIZES)))
+
+
+def check_design_mutations():
+    """MCT Panel design and the Settlements tab's food column (author, 2026-12-23); the stores harness must fail on each."""
+    subject = stores_lua().replace("\r\n", "\n")
+    mutations = (
+        ("the MCT design is never read", "local design = S.want_design()", 'local design = "classic"'),
+        ("a design from a newer version is drawn", "if ok and v ~= nil and known[v] then return v end", "if ok and v ~= nil then return v end"),
+        ("the size keeps the old design's panel", "if k == S.SIZE and design == S.DESIGN then return end", "if k == S.SIZE then return end"),
+        ("a card's button reads the row of its number", "return i and S.tiles[i]", "return i and S.data[i]"),
+        ("the edicts stay in the table", "S.tiles[#S.tiles + 1] = rc\n            elseif not rc.section then",
+         "rows[#rows + 1] = rc\n            elseif not rc.section then"),
+        ("the cards of the last view stay", "    S.tiles = {}\n    if L.SKINNED", "    if L.SKINNED"),
+        ("the list starts behind the cards", "if lines > 0 then S.top =", "if false then S.top ="),
+        ("a card keeps another kind's parts", "e:SetVisible(T[part] ~= nil and t[part] ~= nil)", "e:SetVisible(true)"),
+        ("the option in force is not lit", "S.DESIGNS[S.DESIGN].tab[ch.on == true]", "S.DESIGNS[S.DESIGN].tab[false]"),
+        ("a drill-down keeps the tab's title", "S.focus and v.title or top", "top"),
+        ("the find that breaks the game's strings", 'string.match(rc.line, "%[%[")', 'string.find(rc.line, "[[", 1, true)'),
+        ("the realm is read again for every good", "d.stem, views)", "d.stem, S.ask(\"stock_views\", f))"),
+        ("a map name runs under a convoy", "for _, c in ipairs(m.carts) do mark(c, L.MAP_CART_SIZE) end", ""),
+        ("a map name runs under a settlement", "for _, d in ipairs(m.dots) do mark(d, d.cap and L.MAP_CAP or L.MAP_DOT) end", ""),
+        ("a map name runs off the left edge", "at[1] >= math.min(0, d.x) and ", ""),
+        ("a map name runs off the bottom edge", "at[2] + lh <= math.max(L.map[4], d.y))", "true)"),
+        ("a settlement out of view loses its map name", "math.max(L.map[3], d.x)", "L.map[3]"),
+        ("the panel stays over the event list", "if clear >= x or clear < (lord and S.HUD.left or S.HUD.edge) then", "if true then"),
+        ("the panel crosses a lord's portrait", "(lord and S.HUD.left or S.HUD.edge)", "S.HUD.edge"),
+        ("the panel moves up for no portrait", "if lord then y = math.max(S.HUD.top", "if true then y = math.max(S.HUD.top"),
+        ("Load is live with no food to spare", " or (spare ~= nil and spare <= 0)", ""),
+        ("Load is live on a full army", " or full or (spare", " or (spare"),
+        ("an empty Resources tab says nothing", 'elseif #realm > 0 then v.rows[#v.rows + 1] = { S.NOTHING, "", "", "", "" } end', "end"),
+        ("a hint to click on an empty tab", 'if #realm > 0 then v.hint = S.T("Click a settlement', 'if true then v.hint = S.T("Click a settlement'),
+        ("the food column shows for a race that eats nothing", ' and S.ask("eats", f) ~= false\n        if feeds', "\n        if feeds"),
+        ("the food column shows while armies carry none", 'f and S.rate("army_provisions") and', "f and"),
+        ("a pooled row keeps the sixth cell", 'for j = #cols + 1, S.CELLS do set(find_uicomponent(r, "c" .. j), "") end', ""),
+        ("the food column takes the five-column places", 'v.key = "settlements_food"', ""),
+        ("a line on its own keeps its column", "(j == 1 and lone and L.list[3]", "(false and L.list[3]"),
+        ("a column line runs through a line on its own", "and not rc.section and not lone and", "and not rc.section and"),
+        ("every first cell takes the row", 'lone = lone and (rc[j] or "") == ""', "lone = lone"),
+        ("the sixth header stays", 'set(h, col and v.heads[j] or "")', "if col then set(h, v.heads[j]) end"),
+        ("a fourth icon crowds the name", "if feeds then r.icons[L.FOOD_ICONS + 1] = nil end", ""),
+        # the third design, the default (author, 2026-12-24)
+        ("the first design is still the default", '"panel_design", S.DESIGNS, "rail"', '"panel_design", S.DESIGNS, "classic"'),
+        ("the light stays on the first tab", 'px, py, L["tab_" .. S.view])', "px, py, L.tab_goods)"),
+        ("the open tab is grey too", "if view ~= S.view then set(t,", "if true then set(t,"),
+        ("the side tabs are painted as buttons", "is_uicomponent(t) and not L.RAIL then", "is_uicomponent(t) then"),
+        ("every page is titled Resource Vault", "local top = L.RAIL and S.TAB_NAME[S.view] or", "local top ="),
+        ("the crest keeps CA's backslashes", 'c:SetImagePath((string.gsub(path, "\\\\", "/"))', "c:SetImagePath(path"),
+        ("a faction with no crest draws a blank one", "c:SetVisible(ok)", "c:SetVisible(true)"),
+        ("a pooled row keeps its bar", "gauge:SetVisible(col ~= nil)", "gauge:SetVisible(true)"),
+        ("an empty store's bar has a fill", "fill:SetVisible(col ~= nil and full > 0)", "fill:SetVisible(col ~= nil)"),
+        ("a full store's bar is not red", "SetImagePath(full >= 1 and", "SetImagePath(full > 1 and"),
+        ("a store over its space runs past the bar", "math.floor(L.GAUGE_W * math.min(1, full))", "math.floor(L.GAUGE_W * full)"),
+        ("a settlement with no space divides by it", "return d.cap > 0 and { j, d.held / d.cap } or nil", "return { j, d.held / d.cap }"),
+    )
+    for label, before, after in mutations:
+        assert subject.count(before) == 1, "stale design mutation: " + label
+        code, out = run_harness(HARNESS, stores_text=subject.replace(before, after, 1))
+        assert code != 0 and ("in function" in out or "in main chunk" in out) and "syntax" not in out, "survived: %s\n%s" % (label, out)
+        print("  caught:", label)
+    print("design mutations: %d/%d caught" % (len(mutations), len(mutations)))
 
 
 def check_size_mutations():
@@ -4256,6 +4569,28 @@ def check_kept_mutations():
                  terrain, terrain_m)
 
 
+def check_borrowed_mutations():
+    """A list item used after its list is gone reads another object or crashes the game (2026-12-24, a 72-settlement
+    empire's Vault). Both harnesses run again with the collector forced on every such use, then once for every F.item
+    put back to a bare item_at."""
+    def strict(harness, flows_text=None):
+        return _answer(("stores" if harness == HARNESS else "flows", "strict", harness, flows_text), flows_text is None,
+                       lambda: _run_harness_now(harness, flows_text, None, strict=True))
+    for harness in (HARNESS, FLOWS_HARNESS):
+        code, out = strict(harness)
+        assert code == 0 and "harness ok" in out, out
+    subject = flows_lua().replace("\r\n", "\n")
+    sites = [m for m in re.finditer(r"F\.item\((\w+), (\w+)\)", subject) if m.group(1) != "list" or m.group(2) != "i"
+             or not subject[:m.start()].endswith("function ")]
+    assert sites, "no F.item left to undo"
+    for m in sites:
+        name = re.findall(r"(?m)^function (F\.\w+)", subject[:m.start()])[-1]
+        code, _out = strict(FLOWS_HARNESS, subject[:m.start()] + "%s:item_at(%s)" % m.groups() + subject[m.end():])
+        assert code != 0, "not caught: %s hands out an item without its list" % name
+        print("  caught: %s hands out an item without its list" % name)
+    print("borrowed items: %d/%d caught" % (len(sites), len(sites)))
+
+
 def check_layout():
     """Every box inside the panel; headers, list and hint in order; columns clear of each
     other and of the slider. A box that leaves the panel draws over the map."""
@@ -4295,21 +4630,22 @@ def check_layout():
         for n in d["cost"].values():
             assert CHAR_W * len(str(n)) <= L["PRICE_PITCH"] - L["ICON_PITCH"], "an input amount %d does not fit" % n
     names = dict((s, n) for s, (_r, _f, n) in G.store_stems().items())
-    for w in G.works():   # the Workshop's Gives cell: no comma to shorten it with since 2026-11-01
-        assert CHAR_W * len(w["gives"]) <= L["VIEWS"]["workshop"][1][1], "%r overflows the Workshop's Gives" % w["gives"]
     gives = ["%d %s" % (d["output"][1], names[d["output"][0]]) for d in G.PROCESSING.values()]
     gives += ["+2 control", "+5 growth", "-5% cost", "+3% healing"]
     for t in gives:   # after its icon
         assert L["ICON_PITCH"] + CHAR_W * len(t) <= pc[1][1], "%r overflows the Production tab's Gives" % t
     for t in ("None of your settlements", "No workshop", "Capital only", "Switched off", "Store full", "Next turn"):
         assert CHAR_W * len(t) <= (pc[0][1] if t.startswith("None") else pc[3][1]), "%r overflows its column" % t
-    # EVERY WORKSHOP ROW'S TEXT FITS ITS COLUMN: the name, the short line, and each price part
+    # EVERY WORKSHOP ROW'S TEXT FITS ITS COLUMN, by CA's own glyph widths (a flat 7 a letter passed "Leadership +4
+    # (movement -5%)" at 196 where it draws 216): the name, the short line, and each price part
     # after its icon (a part's figure starts ICON_PITCH in)
     import gen_resource_overhaul as G
+    import read_cuf
     wc = L["VIEWS"]["workshop"]
     for w in G.works():
         for text, (_x, cw, _a) in ((w["name"], wc[0]), (w["gives"], wc[1])):
-            assert CHAR_W * len(text) <= cw, "%r is %dpx in a %dpx column" % (text, CHAR_W * len(text), cw)
+            wide = read_cuf.font("body_12").width(text)
+            assert wide <= cw + 1, "%r is %dpx in a %dpx column" % (text, wide, cw)
         for n, (_x, cw, _a) in ((w["rare_n"], wc[2]), (w["use_n"], wc[3])):
             assert L["ICON_PITCH"] + CHAR_W * len(str(n)) <= cw, "%s's price %d does not fit" % (w["key"], n)
     assert L["USING"] >= 2, "a Workshop row's two price icons use the row's use1 and use2"
@@ -4373,7 +4709,7 @@ def check_layout():
         assert L["CHECK"] <= L["VIEWS"]["trade"][j][1], "a checkbox is wider than its column"
     assert L["CHECK"] <= L["PITCH"] - 2, "a checkbox is taller than a row"
     for view, cols in L["VIEWS"].items():
-        assert len(cols) == 5, view
+        assert len(cols) in (5, 6), view
         end = L["icon"][0] + L["icon"][2]
         for j, (x, w, a) in enumerate(cols):
             assert a in ("left", "centre", "right"), "%s: %r is not an alignment SetTextHAlign takes" % (view, a)
@@ -4410,6 +4746,55 @@ def check_layout():
     assert cg[0] == bb[0] and cg[2] == bb[2] and cg[1] == bb[1], "the top line is not at the bars' full height"
     assert L["chart_top"][1] + L["chart_top"][3] <= cg[1], "the top figure is not above its line"
     assert L["chart_to"][0] + L["chart_to"][2] == bb[0] + bb[2], "Turn N does not end where the bars do"
+
+
+def check_design(skin):
+    """A later design's layout, at every size: boxes in the panel and in their card, in order down the page, and
+    columns clear of each other, of the button at a row's end and of the slider. The preview measures its text."""
+    with _skinned(skin):
+        for sfx in ("", "_sm", "_lg"):
+            D = scaled_layout(sfx) if sfx else L
+            W, H = D["W"], D["H"]
+            tabs = [D["tab_" + t] for t in TAB_ICON]
+            for k, box in [(k, v) for k, v in D.items() if isinstance(v, tuple) and len(v) == 4 and not isinstance(v[0], tuple) and k not in ("icon", "row_head", "row_line")]:
+                x, y, w, h = box
+                assert 0 <= x and 0 <= y and x + w <= W and y + h <= H, "%s%s leaves the %s design's panel" % (k, sfx, skin)
+            rail = "RAIL" in D
+            for a, b in zip(tabs, tabs[1:]):
+                assert (b[1] >= a[1] + a[3] and b[0] == a[0]) if rail else (b[0] >= a[0] + a[2] and b[1] == a[1]), "%s: tabs overlap" % skin
+            if rail:
+                assert D["crest"][0] + D["crest"][2] <= D["rail_title"][0] and D["rail_head"][1] + D["rail_head"][3] <= tabs[0][1], "the rail's head runs into itself"
+                edge = D["rail_rule"][0]
+                assert max(b[0] + b[2] for b in tabs + [D["crest"], D["rail_title"], D["rail_head"]]) <= edge, "the rail is wider than its line"
+                assert min(D[k][0] for k in ("title", "sub_title", "list", "bulk", "tiles", "map", "bars", "hint", "foot")) > edge, "the page runs under the rail"
+                assert D["title"][0] + D["title"][2] <= D["back"][0] and D["back"][0] + D["back"][2] <= D["close"][0], "the title, Back and Close overlap"
+            down = [D["title"], D["sub_title"]] + ([] if rail else [tabs[0]]) + [D["title_rule"], (0, D["head_y"], 0, 0), D["list"]]
+            for a, b in zip(down, down[1:]):
+                assert a[1] + a[3] <= b[1] + 3, "%s: %s runs into %s" % (sfx, a, b)
+            assert rail or D["back"][0] + D["back"][2] <= D["title_back"][0] and D["title_back"][0] == D["sub_back"][0], "Back is on the title"
+            assert D["title"][0] + D["title"][2] <= D["close"][0], "the title runs under Close"
+            assert D["BUTTON_BOTTOM"] <= D["bulk"][1] and D["bulk"][1] + D["bulk"][3] <= D["foot"][1] and D["BOTTOM"] <= D["foot"][1] \
+                and D["foot"][1] + D["foot"][3] <= D["hint"][1], "the list, the buttons and the foot overlap"
+            end = D["list"][0] + D["list"][2] + 2
+            assert D["bulk"][0] + 4 * D["bulk"][2] + 3 * D["BULK_GAP"] <= end, "the four buttons leave the margin"
+            assert D["tiles"][0] + 3 * D["TILE_W"] + 2 * D["TILE_GAP"] <= end, "three cards leave the margin"
+            for kind, T in D["TILE"].items():
+                for part, box in T.items():
+                    if isinstance(box, tuple):
+                        reach = box[0] + box[2] + (2 * T["pitch"] if part == "choice" else 0)
+                        assert reach <= D["TILE_W"] and box[1] + box[3] <= T["h"], "%s's %s leaves its card" % (kind, part)
+                if "pitch" in T:
+                    assert T["choice"][2] < T["pitch"], "a card's choices overlap"
+            for box in (D["row_head"], D["row_line"]):
+                assert box[1] + box[3] <= D["PITCH_TALL"], "a two-line row's text leaves it"
+            row = D["list"][2] - D["SLIDER_W"]
+            for view, cols in D["VIEWS"].items():
+                for a, b in zip(cols, cols[1:]):
+                    assert b[0] >= a[0] + a[1], "%s: two columns overlap in the %s design" % (view, skin)
+                assert cols[-1][0] + cols[-1][1] <= row, "%s: the last column runs under the slider" % view
+                if view in ("focus", "workshop", "workshop_focus", "production"):
+                    assert cols[3][0] + cols[3][1] <= row - D["send"][0] - 8, "%s: a row's button is on its fourth column" % view
+    print("the %s design: boxes, cards and columns clear at every size" % SKIN_NAME[skin])
 
 
 # CA'S BUTTON ART IS NOT ALL BUTTON: button_square_large_text_*.png is 339x51 and draws only
@@ -4472,8 +4857,22 @@ def check_text_fits():
     longest = max((n for _r, _f, n in G.store_stems().values()), key=len)
     V = L["VIEWS"]
     for view, cols in V.items():
+        if view == "settlements_food":       # settlements' names
+            continue
         assert CHAR_W * len(longest) <= cols[0][1], "%r overflows %s's name column" % (longest, view)
-    assert CHAR_W * len(longest + " 100%") <= V["settlements"][4][1], "%r overflows Fullest store" % longest
+    import read_cuf
+    for lay in (L, DESIGN_L, RAIL_L):
+        assert max(read_cuf.font("body_12").width(n + " 100%") for _r, _f, n in G.store_stems().values()) \
+            <= lay["VIEWS"]["settlements"][4][1], "a good's name overflows Fullest store"
+        for w, j in ((max(read_cuf.font("body_12").width(n + " 100%") for _r, _f, n in G.store_stems().values()), 5),
+                     (read_cuf.font("body_12").width("Food to spare"), 4)):
+            assert w <= lay["VIEWS"]["settlements_food"][j][1], "the Settlements tab's column %d is under %dpx" % (j + 1, w)
+        for view, j, texts in (("focus", 0, (longest,)), ("focus", 1, ("2 + 1 + 1 / turn", "10 + 10 / batch")),
+                               ("focus", 2, ("No workshop", "Capital only", "Switched off")), ("focus", 3, ("+3% healing",)),
+                               ("trade_focus", 1, ("Exports stopped",)), ("trade_focus", 2, ("at least 10 turns",))):
+            for t in texts:
+                w = read_cuf.font("body_12").width(t)
+                assert w <= lay["VIEWS"][view][j][1], "%r is %dpx in %s's column %d" % (t, w, view, j + 1)
     assert CHAR_W * len("123456 / 200000") <= V["goods"][3][1], "a realm-wide Space sum overflows"
     assert CHAR_W * len("123456 / 200000") <= V["focus"][1][1], "a drill-down's Held / Space overflows"
     top = G.STORE_BASE + G.STORE_STEP * G.STORE_TOP     # the most space a settlement's store can have
@@ -4485,18 +4884,27 @@ def check_xml():
     """One file per builder; every GUID unique across them and linked; every image and sound real."""
     import gen_mr_emitter as E
     texts = {rel: t for rel, t in files().items() if rel.endswith(".twui.xml")}
-    assert len(texts) == len(BUILDERS) * (1 + len(SIZES)) - len(SIZES) * len(UNSIZED_FILES), sorted(texts)
+    names = (len(BUILDERS) - len(DESIGNED_ONLY) + len(SKINS) * len(DESIGNED)) * (1 + len(SIZES)) - len(SIZES) * len(UNSIZED_FILES)
+    assert len(texts) == names, sorted(texts)
+    import make_mr_vault_art
+    assert make_mr_vault_art.main(["--check"]) == 0, "run py tools/make_mr_vault_art.py"
+    assert set(make_mr_vault_art.PATHS) == set(STATIC_ART[1:]), "the second design's own pictures are not the ones packed"
     seen = {}
     for rel, text in texts.items():
         for g in set(re.findall(r'uniqueguid="([^"]+)"', text)):
             assert g not in seen, "GUID %s in %s and %s" % (g, seen[g], rel)
             seen[g] = rel
             assert text.count(g) >= 2, "GUID %s appears once in %s" % (g, rel)
+        for a in re.findall(r'textvalign="Center"[^/]*?textyoffset="([^"]+)"', text):
+            assert a == "0.00,0.00", "%s: the padding shrinks a centred text and does not move it" % rel
     have = E._game_assets()
     cats = E._game_sound_categories()
+    assert 'priority="2"' in texts[PACK_REL + "ui/campaign ui/derpy_mr_stores_button.twui.xml"], "the opener is under CA's minimap frame"
     for rel, text in texts.items():
         for p in re.findall(r'imagepath="([^"]+)"', text):
-            assert p in have, "%s: not in CA's ui packs: %s" % (rel, p)
+            assert p in have or p in STATIC_ART, "%s: not in CA's ui packs: %s" % (rel, p)
+    for state in ("active", "hover", "selected", "selected_hover"):     # S.TOGGLE's, swapped in at runtime
+        assert _TOGGLE % state in have, "no toggle art for " + state
         for s in re.findall(r'soundcategory="([^"]+)"', text):
             assert s in cats, "%s: a sound CA never uses: %s" % (rel, s)
     with io.open(SRC, encoding="utf-8") as fh:       # art the script swaps in at runtime
@@ -4564,6 +4972,14 @@ def check_smooth_mutations():
         ("the map redrawn in the computers' turn", "        if not cm:is_local_players_turn() then return end\n", ""),
         ("the icon held at the join the old 100 ms", "R.ICON_HOLD = 40\n", "R.ICON_HOLD = 100\n"),
         ("the old icon dropped as the new one starts", "old=current and current.bank,retire", "old=nil,retire"),
+        ("a cart on the road loses its icon", "if not listed and (not F or not ends or F.stopped(ends[way],'export',trip.stem)\n"
+         "                        or F.stopped(ends[3-way],'import',trip.stem)) then trip.stem=nil end",
+         "if not listed then trip.stem=nil end"),
+        ("a stopped good keeps its icon", "or F.stopped(ends[3-way],'import',trip.stem)) then trip.stem=nil end",
+         "or F.stopped(ends[3-way],'import',trip.stem)) then trip.stem=trip.stem end"),
+        ("sent cargo loses its icon to a switch", "if not listed and (not F", "if (not F"),
+        ("the switches read the wrong way round", "local F,ends,way,listed=DERPY_MR_FLOWS,trip.factions,trip.reverse and 2 or 1,false\n",
+         "local F,ends,way,listed=DERPY_MR_FLOWS,trip.factions and {trip.factions[2],trip.factions[1]},trip.reverse and 2 or 1,false\n"),
     )
     for label, before, after in terrain_m:
         assert terrain.count(before) == 1, "stale smooth mutation: " + label
@@ -4879,6 +5295,8 @@ def selftest():
     import test_service_labels
     test_service_labels.check()
     check_layout()
+    for skin in sorted(SKINS):
+        check_design(skin)
     check_player_text()
     check_text_fits()
     check_button_faces()

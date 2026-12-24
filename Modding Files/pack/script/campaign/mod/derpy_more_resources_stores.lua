@@ -16,6 +16,7 @@ DERPY_MR_STORES_L = {
     CHECK = 26,
     EDICT_W = 100,
     FOLD = 24,
+    FOOD_ICONS = 3,
     FRAME = 2,
     GAP = 4,
     H = 640,
@@ -41,14 +42,14 @@ DERPY_MR_STORES_L = {
     MAP_ZOOM_STEP = 1.5,
     PAY_GAP = 4,
     PITCH = 28,
-    POLICY_W = {90, 130, 114},
+    POLICY_W = {114, 130, 114},
     PRICE_PITCH = 50,
     ROWS = 16,
     SLIDER_CAP = 24,
     SLIDER_PARTS = {{"frame_top", -1, -24}, {"frame_bottom", -1, 0}, {"top", 1, -23}, {"bottom", 1, -1}},
     SLIDER_W = 18,
     USING = 4,
-    VIEWS = {focus = {{36, 230, "left"}, {276, 120, "right"}, {406, 90, "right"}, {506, 80, "right"}, {596, 204, "left"}}, goods = {{36, 204, "left"}, {244, 96, "right"}, {344, 100, "right"}, {448, 110, "right"}, {562, 234, "right"}}, map = {{36, 204, "left"}, {244, 90, "right"}, {338, 100, "right"}, {442, 110, "right"}, {556, 240, "right"}}, production = {{36, 200, "left"}, {240, 150, "left"}, {394, 150, "left"}, {550, 110, "left"}, {668, 132, "left"}}, settlements = {{36, 230, "left"}, {276, 46, "right"}, {330, 90, "left"}, {430, 80, "right"}, {520, 280, "right"}}, spending = {{36, 230, "left"}, {276, 126, "centre"}, {408, 126, "centre"}, {540, 126, "centre"}, {672, 128, "centre"}}, trade = {{36, 230, "left"}, {276, 60, "right"}, {346, 90, "centre"}, {446, 90, "centre"}, {546, 254, "left"}}, trade_focus = {{36, 240, "left"}, {286, 150, "left"}, {446, 90, "centre"}, {546, 130, "centre"}, {686, 114, "centre"}}, workshop = {{36, 210, "left"}, {252, 200, "left"}, {458, 100, "left"}, {564, 98, "left"}, {668, 132, "left"}}, workshop_focus = {{36, 300, "left"}, {344, 120, "left"}, {472, 100, "left"}, {580, 60, "left"}, {668, 132, "left"}}},
+    VIEWS = {focus = {{36, 216, "left"}, {256, 122, "right"}, {386, 98, "right"}, {496, 90, "right"}, {596, 204, "left"}}, goods = {{36, 204, "left"}, {244, 96, "right"}, {344, 100, "right"}, {448, 110, "right"}, {562, 234, "right"}}, map = {{36, 204, "left"}, {244, 90, "right"}, {338, 100, "right"}, {442, 110, "right"}, {556, 240, "right"}}, production = {{36, 200, "left"}, {240, 150, "left"}, {394, 150, "left"}, {550, 110, "left"}, {668, 132, "left"}}, settlements = {{36, 230, "left"}, {276, 46, "right"}, {330, 90, "left"}, {430, 80, "right"}, {520, 280, "right"}}, settlements_food = {{36, 192, "left"}, {232, 38, "right"}, {278, 90, "left"}, {374, 72, "right"}, {452, 98, "right"}, {556, 246, "right"}}, spending = {{36, 230, "left"}, {276, 126, "centre"}, {408, 126, "centre"}, {540, 126, "centre"}, {672, 128, "centre"}}, trade = {{36, 230, "left"}, {276, 60, "right"}, {346, 90, "centre"}, {446, 90, "centre"}, {546, 254, "left"}}, trade_focus = {{36, 240, "left"}, {286, 132, "left"}, {424, 114, "centre"}, {546, 130, "centre"}, {686, 114, "centre"}}, workshop = {{34, 218, "left"}, {254, 215, "left"}, {472, 98, "left"}, {572, 98, "left"}, {672, 130, "left"}}, workshop_focus = {{36, 300, "left"}, {344, 120, "left"}, {472, 100, "left"}, {580, 60, "left"}, {668, 132, "left"}}},
     W = 860,
     back = {720, 56, 120, 26},
     bars = {20, 420, 820, 120},
@@ -101,6 +102,7 @@ DERPY_MR_STORES_SIZES = {
         CHECK = 22,
         EDICT_W = 86,
         FOLD = 21,
+        FOOD_ICONS = 3,
         FRAME = 2,
         GAP = 3,
         H = 549,
@@ -126,14 +128,14 @@ DERPY_MR_STORES_SIZES = {
         MAP_ZOOM_STEP = 1.5,
         PAY_GAP = 3,
         PITCH = 24,
-        POLICY_W = {77, 111, 98},
+        POLICY_W = {98, 111, 98},
         PRICE_PITCH = 43,
         ROWS = 16,
         SLIDER_CAP = 21,
         SLIDER_PARTS = {{"frame_top", -1, -21}, {"frame_bottom", -1, 0}, {"top", 1, -20}, {"bottom", 1, -1}},
         SLIDER_W = 15,
         USING = 4,
-        VIEWS = {focus = {{31, 197, "left"}, {237, 103, "right"}, {348, 77, "right"}, {434, 69, "right"}, {511, 175, "left"}}, goods = {{31, 175, "left"}, {209, 82, "right"}, {295, 86, "right"}, {384, 94, "right"}, {482, 201, "right"}}, map = {{31, 175, "left"}, {209, 77, "right"}, {290, 86, "right"}, {379, 94, "right"}, {477, 206, "right"}}, production = {{31, 171, "left"}, {206, 129, "left"}, {338, 129, "left"}, {471, 94, "left"}, {573, 113, "left"}}, settlements = {{31, 197, "left"}, {237, 39, "right"}, {283, 77, "left"}, {369, 69, "right"}, {446, 240, "right"}}, spending = {{31, 197, "left"}, {237, 108, "centre"}, {350, 108, "centre"}, {463, 108, "centre"}, {576, 110, "centre"}}, trade = {{31, 197, "left"}, {237, 51, "right"}, {297, 77, "centre"}, {382, 77, "centre"}, {468, 218, "left"}}, trade_focus = {{31, 206, "left"}, {245, 129, "left"}, {382, 77, "centre"}, {468, 111, "centre"}, {588, 98, "centre"}}, workshop = {{31, 180, "left"}, {216, 171, "left"}, {393, 86, "left"}, {483, 84, "left"}, {573, 113, "left"}}, workshop_focus = {{31, 257, "left"}, {295, 103, "left"}, {405, 86, "left"}, {497, 51, "left"}, {573, 113, "left"}}},
+        VIEWS = {focus = {{31, 185, "left"}, {219, 105, "right"}, {331, 84, "right"}, {425, 77, "right"}, {511, 175, "left"}}, goods = {{31, 175, "left"}, {209, 82, "right"}, {295, 86, "right"}, {384, 94, "right"}, {482, 201, "right"}}, map = {{31, 175, "left"}, {209, 77, "right"}, {290, 86, "right"}, {379, 94, "right"}, {477, 206, "right"}}, production = {{31, 171, "left"}, {206, 129, "left"}, {338, 129, "left"}, {471, 94, "left"}, {573, 113, "left"}}, settlements = {{31, 197, "left"}, {237, 39, "right"}, {283, 77, "left"}, {369, 69, "right"}, {446, 240, "right"}}, settlements_food = {{31, 165, "left"}, {199, 33, "right"}, {238, 77, "left"}, {321, 62, "right"}, {387, 84, "right"}, {477, 211, "right"}}, spending = {{31, 197, "left"}, {237, 108, "centre"}, {350, 108, "centre"}, {463, 108, "centre"}, {576, 110, "centre"}}, trade = {{31, 197, "left"}, {237, 51, "right"}, {297, 77, "centre"}, {382, 77, "centre"}, {468, 218, "left"}}, trade_focus = {{31, 206, "left"}, {245, 113, "left"}, {363, 98, "centre"}, {468, 111, "centre"}, {588, 98, "centre"}}, workshop = {{29, 187, "left"}, {218, 184, "left"}, {405, 84, "left"}, {490, 84, "left"}, {576, 111, "left"}}, workshop_focus = {{31, 257, "left"}, {295, 103, "left"}, {405, 86, "left"}, {497, 51, "left"}, {573, 113, "left"}}},
         W = 737,
         back = {617, 48, 103, 22},
         bars = {17, 360, 703, 103},
@@ -186,6 +188,7 @@ DERPY_MR_STORES_SIZES = {
         CHECK = 35,
         EDICT_W = 133,
         FOLD = 32,
+        FOOD_ICONS = 3,
         FRAME = 3,
         GAP = 5,
         H = 853,
@@ -211,14 +214,14 @@ DERPY_MR_STORES_SIZES = {
         MAP_ZOOM_STEP = 1.5,
         PAY_GAP = 5,
         PITCH = 37,
-        POLICY_W = {120, 173, 152},
+        POLICY_W = {152, 173, 152},
         PRICE_PITCH = 67,
         ROWS = 16,
         SLIDER_CAP = 32,
         SLIDER_PARTS = {{"frame_top", -1, -32}, {"frame_bottom", -1, 0}, {"top", 1, -31}, {"bottom", 1, -1}},
         SLIDER_W = 24,
         USING = 4,
-        VIEWS = {focus = {{48, 307, "left"}, {368, 160, "right"}, {541, 120, "right"}, {675, 107, "right"}, {795, 272, "left"}}, goods = {{48, 272, "left"}, {325, 128, "right"}, {459, 133, "right"}, {597, 147, "right"}, {749, 312, "right"}}, map = {{48, 272, "left"}, {325, 120, "right"}, {451, 133, "right"}, {589, 147, "right"}, {741, 320, "right"}}, production = {{48, 267, "left"}, {320, 200, "left"}, {525, 200, "left"}, {733, 147, "left"}, {891, 176, "left"}}, settlements = {{48, 307, "left"}, {368, 61, "right"}, {440, 120, "left"}, {573, 107, "right"}, {693, 373, "right"}}, spending = {{48, 307, "left"}, {368, 168, "centre"}, {544, 168, "centre"}, {720, 168, "centre"}, {896, 171, "centre"}}, trade = {{48, 307, "left"}, {368, 80, "right"}, {461, 120, "centre"}, {595, 120, "centre"}, {728, 339, "left"}}, trade_focus = {{48, 320, "left"}, {381, 200, "left"}, {595, 120, "centre"}, {728, 173, "centre"}, {915, 152, "centre"}}, workshop = {{48, 280, "left"}, {336, 267, "left"}, {611, 133, "left"}, {752, 131, "left"}, {891, 176, "left"}}, workshop_focus = {{48, 400, "left"}, {459, 160, "left"}, {629, 133, "left"}, {773, 80, "left"}, {891, 176, "left"}}},
+        VIEWS = {focus = {{48, 288, "left"}, {341, 163, "right"}, {515, 131, "right"}, {661, 120, "right"}, {795, 272, "left"}}, goods = {{48, 272, "left"}, {325, 128, "right"}, {459, 133, "right"}, {597, 147, "right"}, {749, 312, "right"}}, map = {{48, 272, "left"}, {325, 120, "right"}, {451, 133, "right"}, {589, 147, "right"}, {741, 320, "right"}}, production = {{48, 267, "left"}, {320, 200, "left"}, {525, 200, "left"}, {733, 147, "left"}, {891, 176, "left"}}, settlements = {{48, 307, "left"}, {368, 61, "right"}, {440, 120, "left"}, {573, 107, "right"}, {693, 373, "right"}}, settlements_food = {{48, 256, "left"}, {309, 51, "right"}, {371, 120, "left"}, {499, 96, "right"}, {603, 131, "right"}, {741, 328, "right"}}, spending = {{48, 307, "left"}, {368, 168, "centre"}, {544, 168, "centre"}, {720, 168, "centre"}, {896, 171, "centre"}}, trade = {{48, 307, "left"}, {368, 80, "right"}, {461, 120, "centre"}, {595, 120, "centre"}, {728, 339, "left"}}, trade_focus = {{48, 320, "left"}, {381, 176, "left"}, {565, 152, "centre"}, {728, 173, "centre"}, {915, 152, "centre"}}, workshop = {{45, 291, "left"}, {339, 287, "left"}, {629, 131, "left"}, {763, 131, "left"}, {896, 173, "left"}}, workshop_focus = {{48, 400, "left"}, {459, 160, "left"}, {629, 133, "left"}, {773, 80, "left"}, {891, 176, "left"}}},
         W = 1147,
         back = {960, 75, 160, 35},
         bars = {27, 560, 1093, 160},
@@ -253,6 +256,631 @@ DERPY_MR_STORES_SIZES = {
         title_rule = {27, 61, 1093, 3},
         zoom_in = {1067, 688, 40, 40},
         zoom_out = {1067, 733, 40, 40},
+    }},
+}
+DERPY_MR_STORES_LOUIE = {
+    small = {f = 0.8571428571428571, suffix = "_sm", layout = {
+        BARS = 20,
+        BAR_MIN = 2,
+        BAR_PITCH = 38,
+        BAR_W = 31,
+        BOTTOM = 591,
+        BULK_GAP = 7,
+        BUTTON = 41,
+        BUTTON_BOTTOM = 557,
+        CARDS = 12,
+        CARD_GAP = 7,
+        CARD_H = 111,
+        CARD_W = 51,
+        CHART_ROWS = 8,
+        CHAR_W = 5.833,
+        CHECK = 22,
+        EDICT_W = 86,
+        FOLD = 21,
+        FOOD_ICONS = 4,
+        FRAME = 2,
+        GAP = 3,
+        H = 651,
+        HANDLE_H = 34,
+        HEAD_CHAR_W = 6.667,
+        ICONS = 4,
+        ICON_PITCH = 22,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 22,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 24,
+        MAP_CHAR_W = 6.5,
+        MAP_DOT = 17,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 21,
+        MAP_PATH = 5,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 3,
+        PITCH = 29,
+        PITCH_TALL = 50,
+        POLICY_W = {101, 117, 101},
+        PRICE_PITCH = 47,
+        ROWS = 15,
+        SKINNED = true,
+        SLIDER_CAP = 21,
+        SLIDER_PARTS = {{"frame_top", -1, -21}, {"frame_bottom", -1, 0}, {"top", 1, -20}, {"bottom", 1, -1}},
+        SLIDER_W = 15,
+        TILE = {card = {bar = {14, 53, 221, 8}, big = {14, 25, 221, 24}, big_in = {38, 25, 197, 24}, dot = {14, 32, 12, 12}, h = 89, head = {14, 7, 221, 18}, icon = {11, 27, 22, 22}, line = {14, 64, 221, 18}}, chip = {h = 45, head = {41, 4, 197, 18}, icon = {10, 12, 21, 21}, line = {41, 21, 197, 18}, send = {165, 9, 74, 27}}, edict = {big = {14, 5, 129, 24}, choice = {10, 33, 74, 29}, h = 72, pitch = 77, side = {129, 8, 106, 18}}},
+        TILES = 6,
+        TILE_GAP = 8,
+        TILE_W = 249,
+        USING = 4,
+        VIEWS = {focus = {{33, 201, "left"}, {238, 113, "right"}, {359, 91, "right"}, {461, 83, "right"}, {555, 189, "left"}}, goods = {{33, 189, "left"}, {227, 89, "right"}, {320, 93, "right"}, {417, 102, "right"}, {523, 217, "right"}}, map = {{33, 189, "left"}, {227, 83, "right"}, {315, 93, "right"}, {411, 102, "right"}, {517, 223, "right"}}, production = {{33, 185, "left"}, {223, 139, "left"}, {366, 139, "left"}, {512, 102, "left"}, {621, 123, "left"}}, settlements = {{33, 214, "left"}, {252, 43, "right"}, {319, 84, "left"}, {410, 75, "right"}, {494, 252, "right"}}, settlements_food = {{33, 194, "left"}, {231, 38, "right"}, {286, 84, "left"}, {374, 63, "right"}, {442, 87, "right"}, {533, 213, "right"}}, spending = {{33, 213, "left"}, {256, 117, "centre"}, {380, 117, "centre"}, {502, 117, "centre"}, {625, 118, "centre"}}, trade = {{33, 213, "left"}, {256, 56, "right"}, {321, 83, "centre"}, {415, 83, "centre"}, {507, 236, "left"}}, trade_focus = {{33, 223, "left"}, {266, 123, "left"}, {394, 105, "centre"}, {507, 121, "centre"}, {638, 105, "centre"}}, workshop = {{32, 202, "left"}, {237, 200, "left"}, {439, 91, "left"}, {531, 91, "left"}, {625, 121, "left"}}, workshop_focus = {{33, 279, "left"}, {320, 111, "left"}, {439, 93, "left"}, {539, 56, "left"}, {621, 123, "left"}}},
+        W = 806,
+        back = {24, 19, 84, 36},
+        bars = {22, 405, 761, 96},
+        bulk = {22, 561, 185, 31},
+        cards = {29, 161, 747, 111},
+        chart_base = {22, 501, 761, 1},
+        chart_from = {22, 504, 171, 17},
+        chart_grid = {22, 405, 761, 1},
+        chart_line = {22, 525, 761, 19},
+        chart_to = {612, 504, 171, 17},
+        chart_top = {22, 386, 257, 17},
+        close = {751, 21, 31, 31},
+        empty = {29, 158, 747, 51},
+        escort_line = {29, 129, 742, 26},
+        foot = {22, 598, 761, 3},
+        head_y = 125,
+        hint = {24, 609, 758, 19},
+        icon = {7, 4, 21, 21},
+        list = {22, 147, 761, 437},
+        map = {22, 125, 761, 429},
+        map_key = {cap = {{22, 564, 22, 22}, {48, 566, 111, 19}}, cart = {{288, 563, 24, 24}, {317, 566, 86, 19}}, town = {{177, 567, 17, 17}, {199, 566, 77, 19}}},
+        map_label = {137, 14},
+        row_head = {14, 4, 549, 24},
+        row_line = {14, 27, 583, 18},
+        send = {113, 24},
+        send_tall = {130, 33},
+        sub_back = {118, 45, 591, 19},
+        sub_title = {24, 45, 686, 19},
+        tab_goods = {14, 70, 110, 43},
+        tab_map = {459, 70, 110, 43},
+        tab_production = {682, 70, 110, 43},
+        tab_settlements = {125, 70, 110, 43},
+        tab_spending = {348, 70, 110, 43},
+        tab_trade = {237, 70, 110, 43},
+        tab_workshop = {571, 70, 110, 43},
+        tiles = {22, 125},
+        title = {24, 12, 617, 34},
+        title_back = {118, 12, 549, 34},
+        title_rule = {12, 116, 782, 2},
+        zoom_in = {744, 490, 26, 26},
+        zoom_out = {744, 519, 26, 26},
+    }},
+    medium = {f = 1, suffix = "", layout = {
+        BARS = 20,
+        BAR_MIN = 2,
+        BAR_PITCH = 44,
+        BAR_W = 36,
+        BOTTOM = 690,
+        BULK_GAP = 8,
+        BUTTON = 48,
+        BUTTON_BOTTOM = 650,
+        CARDS = 12,
+        CARD_GAP = 8,
+        CARD_H = 130,
+        CARD_W = 60,
+        CHART_ROWS = 8,
+        CHAR_W = 7,
+        CHECK = 26,
+        EDICT_W = 100,
+        FOLD = 24,
+        FOOD_ICONS = 4,
+        FRAME = 2,
+        GAP = 4,
+        H = 760,
+        HANDLE_H = 40,
+        HEAD_CHAR_W = 8,
+        ICONS = 4,
+        ICON_PITCH = 26,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 26,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 28,
+        MAP_CHAR_W = 6.5,
+        MAP_DOT = 20,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 24,
+        MAP_PATH = 6,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 4,
+        PITCH = 34,
+        PITCH_TALL = 58,
+        POLICY_W = {118, 136, 118},
+        PRICE_PITCH = 55,
+        ROWS = 15,
+        SKINNED = true,
+        SLIDER_CAP = 24,
+        SLIDER_PARTS = {{"frame_top", -1, -24}, {"frame_bottom", -1, 0}, {"top", 1, -23}, {"bottom", 1, -1}},
+        SLIDER_W = 18,
+        TILE = {card = {bar = {16, 62, 258, 9}, big = {16, 29, 258, 28}, big_in = {44, 29, 230, 28}, dot = {16, 37, 14, 14}, h = 104, head = {16, 8, 258, 21}, icon = {13, 31, 26, 26}, line = {16, 75, 258, 21}}, chip = {h = 52, head = {48, 5, 230, 21}, icon = {12, 14, 24, 24}, line = {48, 25, 230, 21}, send = {192, 10, 86, 32}}, edict = {big = {16, 6, 150, 28}, choice = {12, 38, 86, 34}, h = 84, pitch = 90, side = {150, 9, 124, 21}}},
+        TILES = 6,
+        TILE_GAP = 9,
+        TILE_W = 290,
+        USING = 4,
+        VIEWS = {focus = {{39, 234, "left"}, {278, 132, "right"}, {419, 106, "right"}, {538, 97, "right"}, {647, 221, "left"}}, goods = {{39, 221, "left"}, {265, 104, "right"}, {373, 108, "right"}, {486, 119, "right"}, {610, 253, "right"}}, map = {{39, 221, "left"}, {265, 97, "right"}, {367, 108, "right"}, {479, 119, "right"}, {603, 260, "right"}}, production = {{39, 216, "left"}, {260, 162, "left"}, {427, 162, "left"}, {597, 119, "left"}, {725, 143, "left"}}, settlements = {{39, 250, "left"}, {294, 50, "right"}, {372, 98, "left"}, {478, 88, "right"}, {576, 294, "right"}}, settlements_food = {{39, 226, "left"}, {269, 44, "right"}, {334, 98, "left"}, {436, 74, "right"}, {516, 102, "right"}, {622, 248, "right"}}, spending = {{39, 249, "left"}, {299, 136, "centre"}, {443, 136, "centre"}, {586, 136, "centre"}, {729, 138, "centre"}}, trade = {{39, 249, "left"}, {299, 65, "right"}, {375, 97, "centre"}, {484, 97, "centre"}, {592, 275, "left"}}, trade_focus = {{39, 260, "left"}, {310, 143, "left"}, {460, 123, "centre"}, {592, 141, "centre"}, {744, 123, "centre"}}, workshop = {{37, 236, "left"}, {276, 233, "left"}, {512, 106, "left"}, {620, 106, "left"}, {729, 141, "left"}}, workshop_focus = {{39, 325, "left"}, {373, 130, "left"}, {512, 108, "left"}, {629, 65, "left"}, {725, 143, "left"}}},
+        W = 940,
+        back = {28, 22, 98, 42},
+        bars = {26, 472, 888, 112},
+        bulk = {26, 654, 216, 36},
+        cards = {34, 188, 872, 130},
+        chart_base = {26, 584, 888, 1},
+        chart_from = {26, 588, 200, 20},
+        chart_grid = {26, 472, 888, 1},
+        chart_line = {26, 612, 888, 22},
+        chart_to = {714, 588, 200, 20},
+        chart_top = {26, 450, 300, 20},
+        close = {876, 24, 36, 36},
+        empty = {34, 184, 872, 60},
+        escort_line = {34, 150, 866, 30},
+        foot = {26, 698, 888, 4},
+        head_y = 146,
+        hint = {28, 710, 884, 22},
+        icon = {8, 5, 24, 24},
+        list = {26, 172, 888, 510},
+        map = {26, 146, 888, 500},
+        map_key = {cap = {{26, 658, 26, 26}, {56, 660, 130, 22}}, cart = {{336, 657, 28, 28}, {370, 660, 100, 22}}, town = {{206, 661, 20, 20}, {232, 660, 90, 22}}},
+        map_label = {160, 16},
+        row_head = {16, 5, 640, 28},
+        row_line = {16, 31, 680, 21},
+        send = {132, 28},
+        send_tall = {152, 38},
+        sub_back = {138, 52, 690, 22},
+        sub_title = {28, 52, 800, 22},
+        tab_goods = {16, 82, 128, 50},
+        tab_map = {536, 82, 128, 50},
+        tab_production = {796, 82, 128, 50},
+        tab_settlements = {146, 82, 128, 50},
+        tab_spending = {406, 82, 128, 50},
+        tab_trade = {276, 82, 128, 50},
+        tab_workshop = {666, 82, 128, 50},
+        tiles = {26, 146},
+        title = {28, 14, 720, 40},
+        title_back = {138, 14, 640, 40},
+        title_rule = {14, 135, 912, 2},
+        zoom_in = {868, 572, 30, 30},
+        zoom_out = {868, 606, 30, 30},
+    }},
+    large = {f = 1.3333333333333333, suffix = "_lg", layout = {
+        BARS = 20,
+        BAR_MIN = 3,
+        BAR_PITCH = 59,
+        BAR_W = 48,
+        BOTTOM = 920,
+        BULK_GAP = 11,
+        BUTTON = 64,
+        BUTTON_BOTTOM = 867,
+        CARDS = 12,
+        CARD_GAP = 11,
+        CARD_H = 173,
+        CARD_W = 80,
+        CHART_ROWS = 8,
+        CHAR_W = 9.333,
+        CHECK = 35,
+        EDICT_W = 133,
+        FOLD = 32,
+        FOOD_ICONS = 4,
+        FRAME = 3,
+        GAP = 5,
+        H = 1013,
+        HANDLE_H = 53,
+        HEAD_CHAR_W = 10.667,
+        ICONS = 4,
+        ICON_PITCH = 35,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 35,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 37,
+        MAP_CHAR_W = 7.8,
+        MAP_DOT = 27,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 32,
+        MAP_PATH = 8,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 5,
+        PITCH = 45,
+        PITCH_TALL = 77,
+        POLICY_W = {157, 181, 157},
+        PRICE_PITCH = 73,
+        ROWS = 15,
+        SKINNED = true,
+        SLIDER_CAP = 32,
+        SLIDER_PARTS = {{"frame_top", -1, -32}, {"frame_bottom", -1, 0}, {"top", 1, -31}, {"bottom", 1, -1}},
+        SLIDER_W = 24,
+        TILE = {card = {bar = {21, 83, 344, 12}, big = {21, 39, 344, 37}, big_in = {59, 39, 307, 37}, dot = {21, 49, 19, 19}, h = 139, head = {21, 11, 344, 28}, icon = {17, 41, 35, 35}, line = {21, 100, 344, 28}}, chip = {h = 69, head = {64, 7, 307, 28}, icon = {16, 19, 32, 32}, line = {64, 33, 307, 28}, send = {256, 13, 115, 43}}, edict = {big = {21, 8, 200, 37}, choice = {16, 51, 115, 45}, h = 112, pitch = 120, side = {200, 12, 165, 28}}},
+        TILES = 6,
+        TILE_GAP = 12,
+        TILE_W = 387,
+        USING = 4,
+        VIEWS = {focus = {{52, 312, "left"}, {371, 176, "right"}, {559, 141, "right"}, {717, 129, "right"}, {863, 295, "left"}}, goods = {{52, 295, "left"}, {353, 139, "right"}, {497, 144, "right"}, {648, 159, "right"}, {813, 337, "right"}}, map = {{52, 295, "left"}, {353, 129, "right"}, {489, 144, "right"}, {639, 159, "right"}, {804, 347, "right"}}, production = {{52, 288, "left"}, {347, 216, "left"}, {569, 216, "left"}, {796, 159, "left"}, {967, 191, "left"}}, settlements = {{52, 333, "left"}, {392, 67, "right"}, {496, 131, "left"}, {637, 117, "right"}, {768, 392, "right"}}, settlements_food = {{52, 301, "left"}, {359, 59, "right"}, {445, 131, "left"}, {581, 99, "right"}, {688, 136, "right"}, {829, 331, "right"}}, spending = {{52, 332, "left"}, {399, 181, "centre"}, {591, 181, "centre"}, {781, 181, "centre"}, {972, 184, "centre"}}, trade = {{52, 332, "left"}, {399, 87, "right"}, {500, 129, "centre"}, {645, 129, "centre"}, {789, 367, "left"}}, trade_focus = {{52, 347, "left"}, {413, 191, "left"}, {613, 164, "centre"}, {789, 188, "centre"}, {992, 164, "centre"}}, workshop = {{49, 315, "left"}, {368, 311, "left"}, {683, 141, "left"}, {827, 141, "left"}, {972, 188, "left"}}, workshop_focus = {{52, 433, "left"}, {497, 173, "left"}, {683, 144, "left"}, {839, 87, "left"}, {967, 191, "left"}}},
+        W = 1253,
+        back = {37, 29, 131, 56},
+        bars = {35, 629, 1184, 149},
+        bulk = {35, 872, 288, 48},
+        cards = {45, 251, 1163, 173},
+        chart_base = {35, 779, 1184, 1},
+        chart_from = {35, 784, 267, 27},
+        chart_grid = {35, 629, 1184, 1},
+        chart_line = {35, 816, 1184, 29},
+        chart_to = {952, 784, 267, 27},
+        chart_top = {35, 600, 400, 27},
+        close = {1168, 32, 48, 48},
+        empty = {45, 245, 1163, 80},
+        escort_line = {45, 200, 1155, 40},
+        foot = {35, 931, 1184, 5},
+        head_y = 195,
+        hint = {37, 947, 1179, 29},
+        icon = {11, 7, 32, 32},
+        list = {35, 229, 1184, 680},
+        map = {35, 195, 1184, 667},
+        map_key = {cap = {{35, 877, 35, 35}, {75, 880, 173, 29}}, cart = {{448, 876, 37, 37}, {493, 880, 133, 29}}, town = {{275, 881, 27, 27}, {309, 880, 120, 29}}},
+        map_label = {213, 21},
+        row_head = {21, 7, 853, 37},
+        row_line = {21, 41, 907, 28},
+        send = {176, 37},
+        send_tall = {203, 51},
+        sub_back = {184, 69, 920, 29},
+        sub_title = {37, 69, 1067, 29},
+        tab_goods = {21, 109, 171, 67},
+        tab_map = {715, 109, 171, 67},
+        tab_production = {1061, 109, 171, 67},
+        tab_settlements = {195, 109, 171, 67},
+        tab_spending = {541, 109, 171, 67},
+        tab_trade = {368, 109, 171, 67},
+        tab_workshop = {888, 109, 171, 67},
+        tiles = {35, 195},
+        title = {37, 19, 960, 53},
+        title_back = {184, 19, 853, 53},
+        title_rule = {19, 180, 1216, 3},
+        zoom_in = {1157, 763, 40, 40},
+        zoom_out = {1157, 808, 40, 40},
+    }},
+}
+DERPY_MR_STORES_RAIL = {
+    small = {f = 0.8571428571428571, suffix = "_sm", layout = {
+        BARS = 20,
+        BAR_MIN = 2,
+        BAR_PITCH = 38,
+        BAR_W = 31,
+        BOTTOM = 522,
+        BULK_GAP = 7,
+        BUTTON = 41,
+        BUTTON_BOTTOM = 489,
+        CARDS = 12,
+        CARD_GAP = 7,
+        CARD_H = 111,
+        CARD_W = 51,
+        CHART_ROWS = 8,
+        CHAR_W = 5.833,
+        CHECK = 22,
+        EDICT_W = 86,
+        FOLD = 21,
+        FOOD_ICONS = 4,
+        FRAME = 2,
+        GAP = 3,
+        GAUGE = 3,
+        GAUGE_W = 89,
+        H = 569,
+        HANDLE_H = 34,
+        HEAD_CHAR_W = 6.667,
+        ICONS = 4,
+        ICON_PITCH = 22,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 22,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 24,
+        MAP_CHAR_W = 6.5,
+        MAP_DOT = 17,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 21,
+        MAP_PATH = 5,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 3,
+        PITCH = 26,
+        PITCH_TALL = 48,
+        POLICY_W = {101, 117, 101},
+        PRICE_PITCH = 47,
+        RAIL = true,
+        ROWS = 16,
+        SKINNED = true,
+        SLIDER_CAP = 21,
+        SLIDER_PARTS = {{"frame_top", -1, -21}, {"frame_bottom", -1, 0}, {"top", 1, -20}, {"bottom", 1, -1}},
+        SLIDER_W = 15,
+        TILE = {card = {bar = {14, 53, 221, 8}, big = {14, 25, 221, 24}, big_in = {38, 25, 197, 24}, dot = {14, 32, 12, 12}, h = 89, head = {14, 7, 221, 18}, icon = {11, 27, 22, 22}, line = {14, 64, 221, 18}}, chip = {h = 45, head = {41, 4, 197, 18}, icon = {10, 12, 21, 21}, line = {41, 21, 197, 18}, send = {165, 9, 74, 27}}, edict = {big = {14, 5, 129, 24}, choice = {10, 33, 74, 29}, h = 72, pitch = 77, side = {129, 8, 106, 18}}},
+        TILES = 6,
+        TILE_GAP = 8,
+        TILE_W = 249,
+        USING = 4,
+        VIEWS = {focus = {{33, 201, "left"}, {238, 113, "right"}, {359, 91, "right"}, {461, 83, "right"}, {555, 189, "left"}}, goods = {{33, 189, "left"}, {227, 89, "right"}, {320, 93, "right"}, {417, 102, "right"}, {523, 217, "right"}}, map = {{33, 189, "left"}, {227, 83, "right"}, {315, 93, "right"}, {411, 102, "right"}, {517, 223, "right"}}, production = {{33, 185, "left"}, {223, 139, "left"}, {366, 139, "left"}, {512, 102, "left"}, {621, 123, "left"}}, settlements = {{33, 214, "left"}, {252, 43, "right"}, {319, 84, "left"}, {410, 75, "right"}, {494, 252, "right"}}, settlements_food = {{33, 194, "left"}, {231, 38, "right"}, {286, 84, "left"}, {374, 63, "right"}, {442, 87, "right"}, {533, 213, "right"}}, spending = {{33, 213, "left"}, {256, 117, "centre"}, {380, 117, "centre"}, {502, 117, "centre"}, {625, 118, "centre"}}, trade = {{33, 213, "left"}, {256, 56, "right"}, {321, 83, "centre"}, {415, 83, "centre"}, {507, 236, "left"}}, trade_focus = {{33, 223, "left"}, {266, 123, "left"}, {394, 105, "centre"}, {507, 121, "centre"}, {638, 105, "centre"}}, workshop = {{32, 202, "left"}, {237, 200, "left"}, {439, 91, "left"}, {531, 91, "left"}, {625, 121, "left"}}, workshop_focus = {{33, 279, "left"}, {320, 111, "left"}, {439, 93, "left"}, {539, 56, "left"}, {621, 123, "left"}}},
+        W = 984,
+        back = {833, 21, 91, 31},
+        bars = {207, 353, 761, 89},
+        bulk = {207, 492, 185, 29},
+        cards = {214, 117, 747, 111},
+        chart_base = {207, 442, 761, 1},
+        chart_from = {207, 446, 171, 15},
+        chart_grid = {207, 353, 761, 1},
+        chart_line = {207, 467, 761, 19},
+        chart_to = {797, 446, 171, 15},
+        chart_top = {207, 336, 257, 15},
+        close = {936, 21, 31, 31},
+        crest = {17, 16, 39, 39},
+        empty = {214, 113, 747, 51},
+        escort_line = {214, 84, 742, 26},
+        foot = {207, 525, 761, 3},
+        head_y = 81,
+        hint = {209, 533, 758, 19},
+        icon = {7, 3, 21, 21},
+        list = {207, 103, 761, 411},
+        map = {207, 81, 761, 406},
+        map_key = {cap = {{207, 495, 22, 22}, {233, 497, 111, 19}}, cart = {{473, 495, 24, 24}, {502, 497, 86, 19}}, town = {{362, 498, 17, 17}, {384, 497, 77, 19}}},
+        map_label = {137, 14},
+        rail_head = {12, 70, 173, 2},
+        rail_rule = {191, 5, 1, 559},
+        rail_title = {65, 15, 123, 41},
+        row_head = {14, 4, 549, 22},
+        row_line = {14, 26, 583, 17},
+        send = {113, 22},
+        send_tall = {130, 33},
+        sub_back = {209, 44, 566, 19},
+        sub_title = {209, 44, 566, 19},
+        tab_goods = {7, 77, 183, 57},
+        tab_map = {7, 310, 183, 57},
+        tab_production = {7, 427, 183, 57},
+        tab_settlements = {7, 135, 183, 57},
+        tab_spending = {7, 252, 183, 57},
+        tab_trade = {7, 194, 183, 57},
+        tab_workshop = {7, 369, 183, 57},
+        tiles = {207, 81},
+        title = {209, 12, 566, 33},
+        title_back = {209, 12, 566, 33},
+        title_rule = {207, 70, 761, 2},
+        zoom_in = {934, 423, 26, 26},
+        zoom_out = {934, 453, 26, 26},
+    }},
+    medium = {f = 1, suffix = "", layout = {
+        BARS = 20,
+        BAR_MIN = 2,
+        BAR_PITCH = 44,
+        BAR_W = 36,
+        BOTTOM = 609,
+        BULK_GAP = 8,
+        BUTTON = 48,
+        BUTTON_BOTTOM = 570,
+        CARDS = 12,
+        CARD_GAP = 8,
+        CARD_H = 130,
+        CARD_W = 60,
+        CHART_ROWS = 8,
+        CHAR_W = 7,
+        CHECK = 26,
+        EDICT_W = 100,
+        FOLD = 24,
+        FOOD_ICONS = 4,
+        FRAME = 2,
+        GAP = 4,
+        GAUGE = 3,
+        GAUGE_W = 104,
+        H = 664,
+        HANDLE_H = 40,
+        HEAD_CHAR_W = 8,
+        ICONS = 4,
+        ICON_PITCH = 26,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 26,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 28,
+        MAP_CHAR_W = 6.5,
+        MAP_DOT = 20,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 24,
+        MAP_PATH = 6,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 4,
+        PITCH = 30,
+        PITCH_TALL = 56,
+        POLICY_W = {118, 136, 118},
+        PRICE_PITCH = 55,
+        RAIL = true,
+        ROWS = 16,
+        SKINNED = true,
+        SLIDER_CAP = 24,
+        SLIDER_PARTS = {{"frame_top", -1, -24}, {"frame_bottom", -1, 0}, {"top", 1, -23}, {"bottom", 1, -1}},
+        SLIDER_W = 18,
+        TILE = {card = {bar = {16, 62, 258, 9}, big = {16, 29, 258, 28}, big_in = {44, 29, 230, 28}, dot = {16, 37, 14, 14}, h = 104, head = {16, 8, 258, 21}, icon = {13, 31, 26, 26}, line = {16, 75, 258, 21}}, chip = {h = 52, head = {48, 5, 230, 21}, icon = {12, 14, 24, 24}, line = {48, 25, 230, 21}, send = {192, 10, 86, 32}}, edict = {big = {16, 6, 150, 28}, choice = {12, 38, 86, 34}, h = 84, pitch = 90, side = {150, 9, 124, 21}}},
+        TILES = 6,
+        TILE_GAP = 9,
+        TILE_W = 290,
+        USING = 4,
+        VIEWS = {focus = {{39, 234, "left"}, {278, 132, "right"}, {419, 106, "right"}, {538, 97, "right"}, {647, 221, "left"}}, goods = {{39, 221, "left"}, {265, 104, "right"}, {373, 108, "right"}, {486, 119, "right"}, {610, 253, "right"}}, map = {{39, 221, "left"}, {265, 97, "right"}, {367, 108, "right"}, {479, 119, "right"}, {603, 260, "right"}}, production = {{39, 216, "left"}, {260, 162, "left"}, {427, 162, "left"}, {597, 119, "left"}, {725, 143, "left"}}, settlements = {{39, 250, "left"}, {294, 50, "right"}, {372, 98, "left"}, {478, 88, "right"}, {576, 294, "right"}}, settlements_food = {{39, 226, "left"}, {269, 44, "right"}, {334, 98, "left"}, {436, 74, "right"}, {516, 102, "right"}, {622, 248, "right"}}, spending = {{39, 249, "left"}, {299, 136, "centre"}, {443, 136, "centre"}, {586, 136, "centre"}, {729, 138, "centre"}}, trade = {{39, 249, "left"}, {299, 65, "right"}, {375, 97, "centre"}, {484, 97, "centre"}, {592, 275, "left"}}, trade_focus = {{39, 260, "left"}, {310, 143, "left"}, {460, 123, "centre"}, {592, 141, "centre"}, {744, 123, "centre"}}, workshop = {{37, 236, "left"}, {276, 233, "left"}, {512, 106, "left"}, {620, 106, "left"}, {729, 141, "left"}}, workshop_focus = {{39, 325, "left"}, {373, 130, "left"}, {512, 108, "left"}, {629, 65, "left"}, {725, 143, "left"}}},
+        W = 1148,
+        back = {972, 24, 106, 36},
+        bars = {242, 412, 888, 104},
+        bulk = {242, 574, 216, 34},
+        cards = {250, 136, 872, 130},
+        chart_base = {242, 516, 888, 1},
+        chart_from = {242, 520, 200, 18},
+        chart_grid = {242, 412, 888, 1},
+        chart_line = {242, 545, 888, 22},
+        chart_to = {930, 520, 200, 18},
+        chart_top = {242, 392, 300, 18},
+        close = {1092, 24, 36, 36},
+        crest = {20, 19, 46, 46},
+        empty = {250, 132, 872, 60},
+        escort_line = {250, 98, 866, 30},
+        foot = {242, 613, 888, 4},
+        head_y = 94,
+        hint = {244, 622, 884, 22},
+        icon = {8, 3, 24, 24},
+        list = {242, 120, 888, 480},
+        map = {242, 94, 888, 474},
+        map_key = {cap = {{242, 578, 26, 26}, {272, 580, 130, 22}}, cart = {{552, 577, 28, 28}, {586, 580, 100, 22}}, town = {{422, 581, 20, 20}, {448, 580, 90, 22}}},
+        map_label = {160, 16},
+        rail_head = {14, 82, 202, 2},
+        rail_rule = {223, 6, 1, 652},
+        rail_title = {76, 18, 144, 48},
+        row_head = {16, 5, 640, 26},
+        row_line = {16, 30, 680, 20},
+        send = {132, 26},
+        send_tall = {152, 38},
+        sub_back = {244, 51, 660, 22},
+        sub_title = {244, 51, 660, 22},
+        tab_goods = {8, 90, 214, 66},
+        tab_map = {8, 362, 214, 66},
+        tab_production = {8, 498, 214, 66},
+        tab_settlements = {8, 158, 214, 66},
+        tab_spending = {8, 294, 214, 66},
+        tab_trade = {8, 226, 214, 66},
+        tab_workshop = {8, 430, 214, 66},
+        tiles = {242, 94},
+        title = {244, 14, 660, 38},
+        title_back = {244, 14, 660, 38},
+        title_rule = {242, 82, 888, 2},
+        zoom_in = {1090, 494, 30, 30},
+        zoom_out = {1090, 528, 30, 30},
+    }},
+    large = {f = 1.3333333333333333, suffix = "_lg", layout = {
+        BARS = 20,
+        BAR_MIN = 3,
+        BAR_PITCH = 59,
+        BAR_W = 48,
+        BOTTOM = 812,
+        BULK_GAP = 11,
+        BUTTON = 64,
+        BUTTON_BOTTOM = 760,
+        CARDS = 12,
+        CARD_GAP = 11,
+        CARD_H = 173,
+        CARD_W = 80,
+        CHART_ROWS = 8,
+        CHAR_W = 9.333,
+        CHECK = 35,
+        EDICT_W = 133,
+        FOLD = 32,
+        FOOD_ICONS = 4,
+        FRAME = 3,
+        GAP = 5,
+        GAUGE = 4,
+        GAUGE_W = 139,
+        H = 885,
+        HANDLE_H = 53,
+        HEAD_CHAR_W = 10.667,
+        ICONS = 4,
+        ICON_PITCH = 35,
+        MAP_ART_ZOOM = 2,
+        MAP_CAP = 35,
+        MAP_CAP_ICON = "ui/skins/default/icon_offscreen_capital.png",
+        MAP_CART = "ui/campaign ui/effect_bundles/convoy_icon.png",
+        MAP_CART_SIZE = 37,
+        MAP_CHAR_W = 7.8,
+        MAP_DOT = 27,
+        MAP_FRAME_OUT = 4,
+        MAP_MIN_SPAN = 40,
+        MAP_PAD = 32,
+        MAP_PATH = 8,
+        MAP_PATH_COLOURS = 16,
+        MAP_PATH_MAX = 400,
+        MAP_TOWN_ICON = "ui/skins/default/icon_marker_settlement.png",
+        MAP_ZOOM_MAX = 3,
+        MAP_ZOOM_STEP = 1.5,
+        PAY_GAP = 5,
+        PITCH = 40,
+        PITCH_TALL = 75,
+        POLICY_W = {157, 181, 157},
+        PRICE_PITCH = 73,
+        RAIL = true,
+        ROWS = 16,
+        SKINNED = true,
+        SLIDER_CAP = 32,
+        SLIDER_PARTS = {{"frame_top", -1, -32}, {"frame_bottom", -1, 0}, {"top", 1, -31}, {"bottom", 1, -1}},
+        SLIDER_W = 24,
+        TILE = {card = {bar = {21, 83, 344, 12}, big = {21, 39, 344, 37}, big_in = {59, 39, 307, 37}, dot = {21, 49, 19, 19}, h = 139, head = {21, 11, 344, 28}, icon = {17, 41, 35, 35}, line = {21, 100, 344, 28}}, chip = {h = 69, head = {64, 7, 307, 28}, icon = {16, 19, 32, 32}, line = {64, 33, 307, 28}, send = {256, 13, 115, 43}}, edict = {big = {21, 8, 200, 37}, choice = {16, 51, 115, 45}, h = 112, pitch = 120, side = {200, 12, 165, 28}}},
+        TILES = 6,
+        TILE_GAP = 12,
+        TILE_W = 387,
+        USING = 4,
+        VIEWS = {focus = {{52, 312, "left"}, {371, 176, "right"}, {559, 141, "right"}, {717, 129, "right"}, {863, 295, "left"}}, goods = {{52, 295, "left"}, {353, 139, "right"}, {497, 144, "right"}, {648, 159, "right"}, {813, 337, "right"}}, map = {{52, 295, "left"}, {353, 129, "right"}, {489, 144, "right"}, {639, 159, "right"}, {804, 347, "right"}}, production = {{52, 288, "left"}, {347, 216, "left"}, {569, 216, "left"}, {796, 159, "left"}, {967, 191, "left"}}, settlements = {{52, 333, "left"}, {392, 67, "right"}, {496, 131, "left"}, {637, 117, "right"}, {768, 392, "right"}}, settlements_food = {{52, 301, "left"}, {359, 59, "right"}, {445, 131, "left"}, {581, 99, "right"}, {688, 136, "right"}, {829, 331, "right"}}, spending = {{52, 332, "left"}, {399, 181, "centre"}, {591, 181, "centre"}, {781, 181, "centre"}, {972, 184, "centre"}}, trade = {{52, 332, "left"}, {399, 87, "right"}, {500, 129, "centre"}, {645, 129, "centre"}, {789, 367, "left"}}, trade_focus = {{52, 347, "left"}, {413, 191, "left"}, {613, 164, "centre"}, {789, 188, "centre"}, {992, 164, "centre"}}, workshop = {{49, 315, "left"}, {368, 311, "left"}, {683, 141, "left"}, {827, 141, "left"}, {972, 188, "left"}}, workshop_focus = {{52, 433, "left"}, {497, 173, "left"}, {683, 144, "left"}, {839, 87, "left"}, {967, 191, "left"}}},
+        W = 1531,
+        back = {1296, 32, 141, 48},
+        bars = {323, 549, 1184, 139},
+        bulk = {323, 765, 288, 45},
+        cards = {333, 181, 1163, 173},
+        chart_base = {323, 688, 1184, 1},
+        chart_from = {323, 693, 267, 24},
+        chart_grid = {323, 549, 1184, 1},
+        chart_line = {323, 727, 1184, 29},
+        chart_to = {1240, 693, 267, 24},
+        chart_top = {323, 523, 400, 24},
+        close = {1456, 32, 48, 48},
+        crest = {27, 25, 61, 61},
+        empty = {333, 176, 1163, 80},
+        escort_line = {333, 131, 1155, 40},
+        foot = {323, 817, 1184, 5},
+        head_y = 125,
+        hint = {325, 829, 1179, 29},
+        icon = {11, 4, 32, 32},
+        list = {323, 160, 1184, 640},
+        map = {323, 125, 1184, 632},
+        map_key = {cap = {{323, 771, 35, 35}, {363, 773, 173, 29}}, cart = {{736, 769, 37, 37}, {781, 773, 133, 29}}, town = {{563, 775, 27, 27}, {597, 773, 120, 29}}},
+        map_label = {213, 21},
+        rail_head = {19, 109, 269, 3},
+        rail_rule = {297, 8, 1, 869},
+        rail_title = {101, 24, 192, 64},
+        row_head = {21, 7, 853, 35},
+        row_line = {21, 40, 907, 27},
+        send = {176, 35},
+        send_tall = {203, 51},
+        sub_back = {325, 68, 880, 29},
+        sub_title = {325, 68, 880, 29},
+        tab_goods = {11, 120, 285, 88},
+        tab_map = {11, 483, 285, 88},
+        tab_production = {11, 664, 285, 88},
+        tab_settlements = {11, 211, 285, 88},
+        tab_spending = {11, 392, 285, 88},
+        tab_trade = {11, 301, 285, 88},
+        tab_workshop = {11, 573, 285, 88},
+        tiles = {323, 125},
+        title = {325, 19, 880, 51},
+        title_back = {325, 19, 880, 51},
+        title_rule = {323, 109, 1184, 3},
+        zoom_in = {1453, 659, 40, 40},
+        zoom_out = {1453, 704, 40, 40},
     }},
 }
 DERPY_MR_STORES_GOODS = {
@@ -1449,10 +2077,12 @@ DERPY_MR_LOC_KEYS = {
     ["Resources"] = "derpy_mr_ui_ddcf50c292",
     ["Fullest store"] = "derpy_mr_ui_48e74aa3fb",
     ["Click a settlement to see its stores."] = "derpy_mr_ui_2297eadc63",
+    ["Food to spare"] = "derpy_mr_ui_a928b3229d",
     ["Using: {1}"] = "derpy_mr_ui_c1144d49ac",
     ["It eats {1}{2} a turn, {3} for each settlement level."] = "derpy_mr_ui_687ed8c8c3",
     [" provision"] = "derpy_mr_ui_5778290e8e",
     [" provisions"] = "derpy_mr_ui_618357a20a",
+    ["It can spare {1} provisions for an army.\nIt keeps {2} turns of the food it eats and uses."] = "derpy_mr_ui_983f60ba23",
     [" control"] = "derpy_mr_ui_1b770fb1d6",
     [" growth"] = "derpy_mr_ui_88dd130532",
     ["% cost"] = "derpy_mr_ui_10e4f7333e",
@@ -1497,6 +2127,7 @@ DERPY_MR_LOC_KEYS = {
     ["An army eats 1 provision a turn for every 4 units and refills in your own settlements."] = "derpy_mr_ui_50dac4a4c9",
     ["On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead."] = "derpy_mr_ui_a39ed3b43e",
     ["Buy up to two meals of rations once a turn at 10 gold each."] = "derpy_mr_ui_505892cc96",
+    ["This army already carries all the food it can."] = "derpy_mr_ui_8b9f43b33b",
     ["After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this."] = "derpy_mr_ui_695657aa45",
     ["After two missed meals the army's units lose 5% of their strength each turn.\nAfter three they lose 10% and regain none.\nAfter five, one unit deserts each turn.\nOne full meal ends this."] = "derpy_mr_ui_59c101d305",
     ["At home"] = "derpy_mr_ui_b744007f56",
@@ -1641,14 +2272,14 @@ DERPY_MR_LOC_KEYS = {
     ["Choose"] = "derpy_mr_ui_961f2247a2",
     ["Choose the settlement to build it in."] = "derpy_mr_ui_92c6b02e01",
     ["{1} from {2} to {3}.\nIt arrives on turn {4}.\nClick to fly there."] = "derpy_mr_ui_da02954a34",
-    ["Convoy"] = "derpy_mr_ui_c1ca40ce29",
-    ["Resource Vault"] = "derpy_mr_ui_e7b28cadea",
     ["Settlements"] = "derpy_mr_ui_a0ddecb224",
     ["Trade"] = "derpy_mr_ui_5f390d80b2",
     ["Spending"] = "derpy_mr_ui_471cc3b690",
     ["Map"] = "derpy_mr_ui_46f3ea056c",
     ["Workshop"] = "derpy_mr_ui_8e5d9dbc85",
     ["Production"] = "derpy_mr_ui_756d97bb25",
+    ["Convoy"] = "derpy_mr_ui_c1ca40ce29",
+    ["Resource Vault"] = "derpy_mr_ui_e7b28cadea",
     ["Back"] = "derpy_mr_ui_0557fa923d",
     ["Edicts"] = "derpy_mr_ui_57e3c3573c",
     ["Wait {1}"] = "derpy_mr_ui_09937ef678",
@@ -1664,6 +2295,27 @@ DERPY_MR_LOC_KEYS = {
     ["{1}{2}\nClick to fly there."] = "derpy_mr_ui_b73ed59ec2",
     [" (province capital)"] = "derpy_mr_ui_32343d79e8",
     ["Sell surplus"] = "derpy_mr_ui_cb2640295a",
+    ["It eats {1}{2} a turn."] = "derpy_mr_ui_ab75f49bb9",
+    ["Standing in {1}. {2}"] = "derpy_mr_ui_cf560daba3",
+    ["In your own lands"] = "derpy_mr_ui_5237a17a54",
+    ["Upkeep +{1}%"] = "derpy_mr_ui_bf4388d89b",
+    ["From {1}, upkeep +{2}%"] = "derpy_mr_ui_1b1ba64320",
+    ["Supply"] = "derpy_mr_ui_4288e091a8",
+    ["Food carried"] = "derpy_mr_ui_8998f1b123",
+    ["{1} left"] = "derpy_mr_ui_9535c92996",
+    ["On its way"] = "derpy_mr_ui_6c8e8b5b7f",
+    ["None"] = "derpy_mr_ui_6adf97f83a",
+    ["Arrives on turn {1}"] = "derpy_mr_ui_5f3a113b22",
+    ["From {1}"] = "derpy_mr_ui_88616ab9f3",
+    ["It refills to 5 turns of provisions after eating"] = "derpy_mr_ui_5d809fb781",
+    ["Two meals of rations at most, for {1} gold"] = "derpy_mr_ui_67ebe768dd",
+    ["[[col:red]]{1} has no food to spare[[/col]]"] = "derpy_mr_ui_77b4846474",
+    ["Fills the army to 10 turns of provisions from {1}"] = "derpy_mr_ui_03643b4eb2",
+    ["This army cannot load here"] = "derpy_mr_ui_1adfb0326b",
+    ["From {1} in {2}"] = "derpy_mr_ui_b4cdea09db",
+    ["Puts the provisions back into {1} and pauses the refill"] = "derpy_mr_ui_3a64de838c",
+    ["Only in one of your settlements"] = "derpy_mr_ui_236ab1ddd8",
+    ["[[col:red]]{1} in a row[[/col]]"] = "derpy_mr_ui_416293f506",
     ["Provisions\nArmy provisions are switched off in this campaign."] = "derpy_mr_ui_92f2e11c8e",
     ["Provisions\nThis army eats {1} a turn and carries {2} of {3}.\n{4}{5}\n{6}"] = "derpy_mr_ui_9eba32e8c5",
     ["and {1} more"] = "derpy_mr_ui_4f03ad1d6f",
@@ -2261,6 +2913,9 @@ local function held_space(d)
     return text
 end
 
+-- The bar under a store's number, in the design that draws one: its column, and how full the store is.
+function S.gauge(j, d) return d.cap > 0 and { j, d.held / d.cap } or nil end
+
 -- A tooltip with one more line, the first line when it has none yet.
 local function add_line(tip, line)
     if not line or line == "" then return tip end
@@ -2721,7 +3376,24 @@ function S.set_off(c, off)
     S.fx(c, off and "off" or "live")
 end
 
+S.P, S.top = L.PITCH, L.list[2]      -- a row's height and where the list starts, set by S.fit before each draw
+function S.fit(v)
+    S.P, S.top, S.head_y, S.shown = L.PITCH, L.list[2], L.head_y, nil
+    if not L.SKINNED then return end
+    local lines = math.ceil(#S.tiles / 3)
+    if v.tall then S.P = L.PITCH_TALL end
+    if lines > 0 then S.top = S.top + lines * (L.TILE[S.tiles[1].kind].h + L.TILE_GAP) end
+    local heads = false
+    for _, h in ipairs(v.heads) do heads = heads or h ~= "" end
+    S.head_y = S.top - (L.list[2] - L.head_y)
+    if not heads then S.top = S.head_y end          -- no headers: the list takes their place too
+    local bottom = (v.bulk or v.orders or v.sell) and L.BUTTON_BOTTOM or L.BOTTOM
+    if v.chart then bottom = L.chart_top[2] end
+    S.shown = math.floor((bottom - S.top) / S.P)
+end
+
 function S.rows_shown()
+    if S.shown then return S.shown end
     if S.view == "goods" and S.focus then return L.CHART_ROWS end
     return L.ROWS
 end
@@ -2968,7 +3640,7 @@ function S.view_model(realm)
             local tip = ""
             if d.full then tip = S.FULL_TIP end
             local price, sentence = S.price_of(f, f and S.ask("owned", f, d.key), S.focus)
-            v.rows[#v.rows + 1] = { d.name, held_space(d), per_turn(d.made), price, "", tip = add_line(tip, sentence) }
+            v.rows[#v.rows + 1] = { d.name, held_space(d), per_turn(d.made), price, "", tip = add_line(tip, sentence), gauge = S.gauge(2, d) }
         end
         v.chart = S.chart_model(S.history(S.focus))
         if S.actions_on() then
@@ -2978,12 +3650,14 @@ function S.view_model(realm)
     elseif S.view == "goods" then
         v.title = S.T("Every resource your settlements keep")
         v.heads = { S.T("Resource"), S.T("Held"), S.T("Per turn"), S.T("Space"), S.T("Stored in") }
-        v.hint = S.T("Click a resource to see where it is kept.")
         if #realm > 0 then S.edict_rows(v) end
-        for _, g in ipairs(S.goods_rows(realm)) do
+        local goods = S.goods_rows(realm)
+        if #goods > 0 then v.hint = S.T("Click a resource to see where it is kept.")
+        elseif #realm > 0 then v.rows[#v.rows + 1] = { S.NOTHING, "", "", "", "" } end
+        for _, g in ipairs(goods) do
             v.rows[#v.rows + 1] = { g.name, S.num(g.held), per_turn(g.made),
                                     S.num(g.held) .. " / " .. S.num(g.cap), S.T("{1} of {2}", g.n, g.of),
-                                    icon = g.icon, tip = S.good_tip(g), open = g.stem }
+                                    icon = g.icon, tip = S.good_tip(g), open = g.stem, gauge = S.gauge(4, g) }
         end
         if #realm == 0 then v.empty = S.NO_REALM end
     elseif S.view == "spending" then
@@ -3094,6 +3768,7 @@ function S.view_model(realm)
         -- had none of, and a good with no row has no Send here and no regular supply.
         local inputs = f and region and S.economy_rows(v, f, region)
         if f and region then inputs = S.needed_goods(f, region, realm, inputs or {}) end
+        local views = f and S.ask("stock_views", f)
         for _, d in ipairs(S.settlement_detail(s, inputs)) do
             local tip = S.good_tip(d)
             if d.full then tip = S.FULL_TIP end
@@ -3102,11 +3777,11 @@ function S.view_model(realm)
             if region then tip = add_line(tip, S.spoil_sentence(S.ask("spoil_info", model_faction, region, d.stem), d.name)) end
             if region then tip = add_line(tip, S.forecast_tip(model_faction, region, s, S.use_of(d.stem), d.stem)) end
             local row = { d.name, held_space(d), per_turn(d.made), price, "", icon = d.icon,
-                          tip = tip, stem = d.stem,
+                          tip = tip, stem = d.stem, gauge = S.gauge(2, d),
                           open = f and ("routes:" .. s.key .. ":" .. d.stem) or nil }
             if f then
                 row.tip = S.T("{1}\nClick to set up a regular supply.", row.tip)
-                local plan = S.ask("send_plan", f, s.key, d.stem)
+                local plan = S.ask("send_plan", f, s.key, d.stem, views)
                 row.send = { tip = S.send_tip(plan, d, S.ask("ships_to", f:name(), s.key, d.stem)),
                              off = plan == nil or plan.busy == true }
             end
@@ -3115,8 +3790,14 @@ function S.view_model(realm)
     else
         v.title = S.T("Every settlement you hold")
         v.heads = { S.T("Settlement"), S.T("Level"), S.T("Using"), S.T("Resources"), S.T("Fullest store") }
-        v.hint = S.T("Click a settlement to see its stores.")
+        if #realm > 0 then v.hint = S.T("Click a settlement to see its stores.") end
         local f = S.local_faction()
+        -- THE FOOD AN ARMY COULD TAKE (asked for on the Workshop, 2026-12-22), what a supply cart would find there
+        local feeds = f and S.rate("army_provisions") and S.ask("eats", f) ~= false
+        if feeds then
+            v.key = "settlements_food"
+            table.insert(v.heads, 5, S.T("Food to spare"))
+        end
         for _, r in ipairs(S.settlement_rows(realm)) do
             local fullest = "-"
             if r.fullest then fullest = S.name(r.fullest) .. " " .. r.pct .. "%" end
@@ -3136,12 +3817,22 @@ function S.view_model(realm)
             if S.ask("charted", r.key) == false then
                 tip = add_line(tip, f and S.ask("eats", f) == false and S.UNCHARTED_UNDEAD or S.UNCHARTED)
             end
+            local spare
+            if feeds then
+                spare = S.ask("provision_spare", f, r.key) or 0
+                tip = add_line(tip, S.T("It can spare {1} provisions for an army.\nIt keeps {2} turns of the food it eats and uses.",
+                    S.num(spare), (DERPY_MR_FLOWS and DERPY_MR_FLOWS.FED_TURNS) or 5))
+                spare = spare > 0 and S.num(spare) or S.grey("0")
+            end
+            if feeds then r.icons[L.FOOD_ICONS + 1] = nil end
             v.rows[#v.rows + 1] = { r.name, tostring(r.level), #icons > 0 and "" or "-", tostring(r.goods),
-                                    fullest, open = r.key, icons = r.icons, using = icons, tip = tip }
+                                    fullest, open = r.key, icons = r.icons, using = icons, tip = tip,
+                                    gauge = r.fullest and { #v.heads, r.pct / 100 } }
+            if feeds then table.insert(v.rows[#v.rows], 5, spare) end
         end
         v.empty = S.NO_REALM
     end
-    v.cols = L.VIEWS[S.view_key()]
+    v.cols = L.VIEWS[v.key or S.view_key()]
     return v
 end
 
@@ -3393,6 +4084,7 @@ S.PAYIC = "derpy_mr_supic_"   -- a Spending row's icon of the good a supply pays
 S.ARMY_TIP = S.T("An army eats 1 provision a turn for every 4 units and refills in your own settlements.")
 S.ARMY_AUTO = S.T("On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead.")
 S.ARMY_BUY = S.T("Buy up to two meals of rations once a turn at 10 gold each.")
+S.ARMY_FULL = S.T("This army already carries all the food it can.")
 S.ARMY_HUNGER = S.T("After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this.")
 -- HUNGER WEAKENS ARMIES (flows.lua F.hunger_losses, MCT "hunger_men"): the words for the rule the campaign froze
 S.ARMY_HUNGER_HARD = S.T("After two missed meals the army's units lose 5% of their strength each turn.\nAfter three they lose 10% and regain none.\nAfter five, one unit deserts each turn.\nOne full meal ends this.")
@@ -3466,19 +4158,24 @@ function S.army_view(v)
     local carts = S.rate("supply_lines") ~= false
     local guarded = carts and S.ask("guards_on", f:name()) == true
     local auto = S.ARMY_AUTO .. "\n" .. row.reason .. (guarded and "\n" .. S.GUARD_CART or "")
-    local load = (row.mobile and S.ARMY_BUY or (here and (S.T("Fill the army to 10 turns of provisions from {1}.\nIts reserve is not touched.", here))
+    local spare = row.source and S.ask("provision_spare", f, row.source:name(), true)
+    local full = not row.mobile and row.held >= row.cap
+    local load = (full and S.ARMY_FULL or row.mobile and S.ARMY_BUY or (here and (S.T("Fill the army to 10 turns of provisions from {1}.\nIts reserve is not touched.", here))
         or S.T("This army cannot load here."))) .. "\n" .. row.reason
     local unload = here and (S.T("Put the provisions back into {1} and pause Auto.", here))
         or S.T("This army can only unload in one of your settlements.")
     local source = row.source and S.T("Local stores") or (row.mobile and S.T("Rations") or S.T("Unavailable"))
+    v.army = { name = S.army_name(row), here = here, held = row.held, cap = row.cap, need = row.need, short = row.short,
+               mobile = row.mobile, price = row.price, auto = row.auto, carts = carts, full = full, spare = spare }
     v.rows[#v.rows + 1] = { S.T("Auto-refill"), S.num(row.held) .. " / " .. S.num(row.cap),
         S.num(row.need), turns(math.floor(row.held / row.need)), provisions = "auto", army = id, tip = auto,
         icon = S.icon_of("grain"),
         send = { label = row.auto and S.T("Pause") or S.T("Enable"), off = not S.actions_on(), tip = auto } }
     v.rows[#v.rows + 1] = { row.mobile and S.T("Buy rations") or S.T("Load here"), source, row.mobile and (S.T("{1} gold", S.num(row.price))) or "", "", provisions = "load", army = id, tip = load,
-        send = { label = row.mobile and S.T("Buy") or S.T("Load"), off = (not row.source and (row.buy or 0) == 0) or not S.actions_on(), tip = load } }
+        send = { label = row.mobile and S.T("Buy") or S.T("Load"), off = (not row.source and (row.buy or 0) == 0) or full or (spare ~= nil and spare <= 0) or not S.actions_on(), tip = load } }
     local note = S.ask("supply_note", f, id, true)
     local cart, state = S.ask("supply_cart_of", id), note and note.state
+    v.army.note, v.army.due = note, cart and cart.due
     local why
     if cart then why = S.T("A cart is already on its way.\nIt arrives on turn {1}.", tostring(cart.due))
     elseif state == "cut" then why = S.T("Cut off. Supplies cannot reach this army.")
@@ -3494,6 +4191,7 @@ function S.army_view(v)
     end
     local supply = why or S.T("Send a cart of provisions from {1}.\nIt arrives in {2}.\nAn army at war with you can seize it.",
         S.place(note.cart_source), turns(note.cart_turns)) .. (guarded and "\n" .. S.GUARD_CART or "")
+    v.army.why = why
     if carts then
         v.rows[#v.rows + 1] = { S.T("Supply cart"), note and note.cart_source and S.place(note.cart_source) or "-", "", "", provisions = "send",
             army = id, tip = supply, send = { label = S.T("Send supplies"), off = why ~= nil or not S.actions_on(), tip = supply } }
@@ -3512,7 +4210,7 @@ function S.army_view(v)
     if #land > 0 then
         v.rows[#v.rows + 1] = { S.section(S.T("Land they need")), S.section(S.T("Status")), "", "", "", section = true }
         for _, s in ipairs(land) do
-            v.rows[#v.rows + 1] = { S.LAND_NAME[s.group], S.land_text(s), "", "", "",
+            v.rows[#v.rows + 1] = { S.LAND_NAME[s.group], S.land_text(s), "", "", "", land = true,
                                     tip = S.LAND_NEED[s.group] .. "\n" .. S.LAND_AWAY }
         end
     end
@@ -4065,6 +4763,8 @@ S.BACK = "derpy_mr_back"
 S.TAB = { goods = "derpy_mr_tab_goods", settlements = "derpy_mr_tab_settlements",
           trade = "derpy_mr_tab_trade", spending = "derpy_mr_tab_spending", map = "derpy_mr_tab_map",
           workshop = "derpy_mr_tab_workshop", production = "derpy_mr_tab_production" }
+S.TAB_NAME = { goods = S.T("Resources"), settlements = S.T("Settlements"), trade = S.T("Trade"), spending = S.T("Spending"),
+               map = S.T("Map"), workshop = S.T("Workshop"), production = S.T("Production") }
 S.MAP = { dot = "derpy_mr_mapdot_", cart = "derpy_mr_mapcart_", label = "derpy_mr_maplabel_" }
 S.MAP_FILE = { dot = "derpy_mr_stores_mapdot", cart = "derpy_mr_stores_mapcart", label = "derpy_mr_stores_maplabel" }
 S.map_made = { dot = 0, cart = 0, label = 0 }   -- how many of each the panel holds
@@ -4093,8 +4793,12 @@ S.SCROLL_MS = 16            -- every frame: the rows trail the bar by up to one 
 S.FOLLOW_MS = 300           -- the opener follows the strip's end a few times a second
 S.PLACE_TRIES = 150         -- x2.0s: the HUD is not built at first tick
 S.data = {}                 -- what each row shows, for the click handler
+S.tiles = {}                -- and each card of the second design
+S.TILE = "derpy_mr_tile_"
+S.CELLS = 6                 -- text cells in a row and in the header line; a view has five or six columns
 -- THE OPEN TAB IS LIT: CA's selected art on image 0 (standard) and 1 (hover), the order
 -- tools/gen_mr_ui.py emits them in.
+S.TOGGLE = "ui/skins/default/button_square_togle_"    -- CA's own spelling
 S.TAB_ART = {
     [true] = { "ui/skins/default/button_square_large_text_selected.png",
                "ui/skins/default/button_square_large_text_selected_hover.png" },
@@ -4109,18 +4813,30 @@ S.TAB_ART = {
 -- L is pointed at it before the panel is built, so every MoveTo here draws at that size. The HUD
 -- opener stays CA's HUD size at every size and reads DERPY_MR_STORES_L.
 S.SIZE, S.F, S.SUFFIX = "medium", 1, ""
+-- ---- PANEL DESIGN (author, 2026-12-23), MCT's "panel_design": other layouts over the same rows. A design's files are
+-- the first's with SKIN before the size's suffix, and L.SKINNED marks its layout: S.restyle turns a view into its cards
+-- and two-line rows, and the drawing below asks L for everything else. L.RAIL is the default since 2026-12-24: its
+-- tabs run down the left and the open tab's name is the title.
+S.DESIGN, S.SKIN = "classic", ""
+S.TOGGLES = { [true] = { S.TOGGLE .. "selected.png", S.TOGGLE .. "selected_hover.png" },
+              [false] = { S.TOGGLE .. "active.png", S.TOGGLE .. "hover.png" } }
+S.DESIGNS = { classic = { sizes = DERPY_MR_STORES_SIZES, skin = "", tab = S.TAB_ART, hot = 1 },
+              louie = { sizes = DERPY_MR_STORES_LOUIE, skin = "_v", tab = S.TOGGLES, hot = 2 },
+              rail = { sizes = DERPY_MR_STORES_RAIL, skin = "_r", tab = S.TOGGLES } }
 
 -- Read on every open and never frozen into the save. MCT keeps it each player's own in multiplayer.
-function S.want_size()
+local function display_setting(key, known, default)
     local ok, v = pcall(function()
         local mct = get_mct and get_mct()
         local mod = mct and mct:get_mod_by_key("derpy_more_resources")
-        local opt = mod and mod:get_option_by_key("ui_size")
+        local opt = mod and mod:get_option_by_key(key)
         return opt and opt:get_finalized_setting()
     end)
-    if ok and DERPY_MR_STORES_SIZES[v] then return v end
-    return "medium"
+    if ok and v ~= nil and known[v] then return v end
+    return default
 end
+function S.want_size() return display_setting("ui_size", DERPY_MR_STORES_SIZES, "medium") end
+function S.want_design() return display_setting("panel_design", S.DESIGNS, "rail") end
 
 -- How far the screen is past the 1920x1080 the panel was laid out for. core:get_screen_resolution()
 -- is already the window over the player's UI Scale, so a 4K screen at 200% is 1 here. Never below 1,
@@ -4135,13 +4851,14 @@ end
 -- THE SIZE THAT IS DRAWN: the file set nearest the size asked for times the screen factor, among the
 -- ones that fit the screen. The screen factor is spent here on a real font and never on font_scale, so
 -- 1440p's Medium draws Large's files, and past Large the panel stays Large.
-function S.pick_size(want, sw, sh, sa)
-    local z = DERPY_MR_STORES_SIZES[want] and want or "medium"
-    local target = DERPY_MR_STORES_SIZES[z].f * (sa or 1)
+function S.pick_size(want, sw, sh, sa, design)
+    local sizes = S.DESIGNS[design or "classic"].sizes
+    local z = sizes[want] and want or "medium"
+    local target = sizes[z].f * (sa or 1)
     local any = type(sw) ~= "number" or type(sh) ~= "number"
     local best, gap = "medium", 1e30          -- not math.huge: the game's math library has none
     for _, k in ipairs({ "small", "medium", "large" }) do
-        local s = DERPY_MR_STORES_SIZES[k]
+        local s = sizes[k]
         local d = math.abs(s.f - target)
         if (any or (s.layout.W <= sw and s.layout.H <= sh)) and d < gap then best, gap = k, d end
     end
@@ -4151,14 +4868,16 @@ end
 -- A length the layout does not carry, at the size drawn
 function S.px(v) return math.floor(v * S.F + 0.5) end
 
--- Point L at a size. The panel built at another size goes, and everything kept about its parts: its
--- rows, list and map parts are that size's files.
-function S.use_size(k)
-    if k == S.SIZE then return end
+-- Point L at a size of a design. The panel built as another goes, and everything kept about its parts: its
+-- rows, list and map parts are that one's files.
+function S.use_size(k, design)
+    design = design or "classic"
+    if k == S.SIZE and design == S.DESIGN then return end
     local p = S.panel()
     if is_uicomponent(p) then pcall(function() p:Destroy() end) end
-    local z = DERPY_MR_STORES_SIZES[k]
+    local z = S.DESIGNS[design].sizes[k]
     S.SIZE, S.F, S.SUFFIX, L = k, z.f, z.suffix, z.layout
+    S.DESIGN, S.SKIN = design, S.DESIGNS[design].skin
     S.list_key, S.list_broken, S.map_drag, S.map_last = nil, nil, nil, nil
     for kind in pairs(S.map_made) do S.map_made[kind] = 0 end
 end
@@ -4195,28 +4914,23 @@ end
 
 function S.build()
     local root = S.root()
-    pcall(function() root:CreateComponent(S.PANEL, S.PATH .. "derpy_mr_stores_panel" .. S.SUFFIX) end)
+    pcall(function() root:CreateComponent(S.PANEL, S.PATH .. "derpy_mr_stores_panel" .. S.SKIN .. S.SUFFIX) end)
     local p = S.panel()
     if not is_uicomponent(p) then return nil end
     p:SetVisible(false)
     p:SetInteractive(false)
     set(find_uicomponent(p, "title_text"), S.T("Resource Vault"))
-    label(find_uicomponent(p, S.TAB.goods), S.T("Resources"))
+    for view, name in pairs(S.TAB) do label(find_uicomponent(p, name), S.TAB_NAME[view]) end
+    set(find_uicomponent(p, "derpy_mr_rail_title"), S.T("Resource Vault"))
     for _, dm in ipairs(S.BULK_ORDER) do
         local bt = find_uicomponent(p, S.BULK .. dm[1] .. "_" .. dm[2])
         label(bt, S.BULK_LABEL[dm[1]][dm[2]])
         if is_uicomponent(bt) then bt:SetTooltipText(S.BULK_TIP[dm[1]][dm[2]], true) end
     end
-    label(find_uicomponent(p, S.TAB.settlements), S.T("Settlements"))
-    label(find_uicomponent(p, S.TAB.trade), S.T("Trade"))
-    label(find_uicomponent(p, S.TAB.spending), S.T("Spending"))
-    label(find_uicomponent(p, S.TAB.map), S.T("Map"))
-    label(find_uicomponent(p, S.TAB.workshop), S.T("Workshop"))
-    label(find_uicomponent(p, S.TAB.production), S.T("Production"))
     label(find_uicomponent(p, S.BACK), S.T("Back"))
     -- the chart's twenty bars, made once and kept; draw_chart sizes, shows and hides them
     for i = 1, L.BARS do
-        pcall(function() p:CreateComponent(S.BAR .. i, S.PATH .. "derpy_mr_stores_bar" .. S.SUFFIX) end)
+        pcall(function() p:CreateComponent(S.BAR .. i, S.PATH .. "derpy_mr_stores_bar" .. S.SKIN .. S.SUFFIX) end)
         local b = find_uicomponent(p, S.BAR .. i)
         if is_uicomponent(b) then b:SetVisible(false) end
     end
@@ -4226,29 +4940,73 @@ function S.build()
         local c = find_uicomponent(p, S.CARD .. i)
         if is_uicomponent(c) then c:SetVisible(false) end
     end
+    for i = 1, L.TILES or 0 do
+        pcall(function() p:CreateComponent(S.TILE .. i, S.PATH .. "derpy_mr_stores_tile" .. S.SKIN .. S.SUFFIX) end)
+        local c = find_uicomponent(p, S.TILE .. i)
+        if is_uicomponent(c) then c:SetVisible(false) end
+    end
     -- the box for CA's map, made before any map dot so the engine draws it beneath them
     local clip = S.map_clip(p)
     if clip then clip:SetVisible(false) end
     return p
 end
 
--- Centred on the screen, computed and never read back (the Exchange's lesson).
+-- CA's HUD in screen units, measured in game 2026-12-24: the minimap and the event list take `right` off the right
+-- edge, and a selected lord's portrait stands `portrait` tall and past `left` in the bottom left corner.
+S.HUD = { right = 292, edge = 8, left = 140, top = 48, portrait = 224 }
+
+-- Centred, or on a small screen moved left until the event list is clear, where the screen has the room.
+function S.spot(sw, sh)
+    local x, y = math.floor((sw - L.W) / 2), math.floor((sh - L.H) / 2)
+    local clear, lord = sw - S.HUD.right - L.W, S.selected() ~= nil
+    if clear >= x or clear < (lord and S.HUD.left or S.HUD.edge) then return x, y end
+    if lord then y = math.max(S.HUD.top, math.min(y, sh - S.HUD.portrait - L.H)) end
+    return clear, y
+end
+
+-- Computed and never read back (the Exchange's lesson).
 function S.layout(p)
     local sw, sh = core:get_screen_resolution()
     sized(p, L.W, L.H)
-    p:MoveTo(math.floor((sw - L.W) / 2), math.floor((sh - L.H) / 2))
+    p:MoveTo(S.spot(sw, sh))
     local px, py = p:Position()
     local boxes = { title_text = L.title, title_rule = L.title_rule, sub_title = L.sub_title,
                     empty_text = L.empty, hint_text = L.hint }
     boxes[S.CLOSE], boxes[S.BACK] = L.close, L.back
+    if L.foot then boxes.derpy_mr_foot = L.foot end
+    if L.RAIL then
+        for _, part in ipairs({ "crest", "rail_title", "rail_head", "rail_rule" }) do boxes["derpy_mr_" .. part] = L[part] end
+        S.draw_crest(p)
+    end
     for view, name in pairs(S.TAB) do boxes[name] = L["tab_" .. view] end
     for name, box in pairs(boxes) do put(find_uicomponent(p, name), px, py, box) end
     -- the hint sits at the right end of the sub-title's line
     local hint = find_uicomponent(p, "hint_text")
-    if is_uicomponent(hint) then hint:SetTextHAlign("right") end
+    if is_uicomponent(hint) then hint:SetTextHAlign(L.SKINNED and "left" or "right") end
     for i, dm in ipairs(S.BULK_ORDER) do
         local x = L.bulk[1] + (i - 1) * (L.bulk[3] + L.BULK_GAP)
         put(find_uicomponent(p, S.BULK .. dm[1] .. "_" .. dm[2]), px, py, { x, L.bulk[2], L.bulk[3], L.bulk[4] })
+    end
+end
+
+-- THE PLAYER'S CREST. flag_path() hands back factions_tables.flags_path as typed, and CA's rows use backslashes. No path,
+-- no crest: a wrong one draws a blank square.
+function S.draw_crest(p)
+    local c, f = find_uicomponent(p, "derpy_mr_crest"), S.local_faction()
+    if not is_uicomponent(c) then return end
+    local ok, path = pcall(function() return f:flag_path() end)
+    ok = ok and type(path) == "string" and path ~= ""
+    if ok then c:SetImagePath((string.gsub(path, "\\", "/")) .. "/mon_64.png", 0) end
+    c:SetVisible(ok)
+end
+
+-- THE RAIL'S TABS: the strip lies on the open one, whose name is at full strength; the others' are grey until hovered
+function S.light_tabs(p, px, py)
+    put(find_uicomponent(p, "derpy_mr_lit"), px, py, L["tab_" .. S.view])
+    for view, name in pairs(S.TAB) do
+        local t = find_uicomponent(p, name)
+        label(t, S.TAB_NAME[view])
+        if view ~= S.view then set(t, S.section(S.TAB_NAME[view])) end
     end
 end
 
@@ -4298,11 +5056,11 @@ function S.ensure_list(p, n)
     if S.list_broken then return end
     local holder = find_uicomponent(p, "rows_holder")
     if not is_uicomponent(holder) then return end
-    pcall(function() p:CreateComponent(S.LIST, S.PATH .. "derpy_mr_stores_list" .. S.SUFFIX) end)
+    pcall(function() p:CreateComponent(S.LIST, S.PATH .. "derpy_mr_stores_list" .. S.SKIN .. S.SUFFIX) end)
     local list = find_uicomponent(p, S.LIST)
     if not is_uicomponent(list) then return end
     local x, y = holder:Position()
-    local w, h = L.list[3], S.rows_shown() * L.PITCH
+    local w, h = L.list[3], S.rows_shown() * S.P
     list:MoveTo(x, y)
     sized(list, w, h)
     local clip = find_uicomponent(list, "list_clip")
@@ -4334,7 +5092,7 @@ function S.ensure_list(p, n)
         local name = S.SP .. "_" .. i
         pcall(function() box:CreateComponent(name, S.PATH .. "derpy_mr_stores_sp" .. S.SUFFIX) end)
         local sp = find_uicomponent(box, name)
-        if is_uicomponent(sp) then sized(sp, w, L.PITCH) end
+        if is_uicomponent(sp) then sized(sp, w, S.P) end
     end
     pcall(function() box:Layout() end)
     if not pcall(function()
@@ -4414,7 +5172,7 @@ function S.row(holder, i)
     local name = S.ROW .. i
     local r = find_uicomponent(holder, name)
     if is_uicomponent(r) then return r end
-    pcall(function() holder:CreateComponent(name, S.PATH .. "derpy_mr_stores_row" .. S.SUFFIX) end)
+    pcall(function() holder:CreateComponent(name, S.PATH .. "derpy_mr_stores_row" .. S.SKIN .. S.SUFFIX) end)
     return find_uicomponent(holder, name)
 end
 
@@ -4429,7 +5187,7 @@ local function draw_switches(r, rc, rx, ry, cols)
             if show then
                 local col = cols[2 + j]
                 sw:MoveTo(rx + col[1] + math.floor((col[2] - L.CHECK) / 2),
-                          ry + math.floor((L.PITCH - L.CHECK) / 2))
+                          ry + math.floor((S.P - L.CHECK) / 2))
                 local art = S.CHECK[not rc[d]]
                 sw:SetImagePath(art[1], 0)
                 sw:SetImagePath(art[2], 1)
@@ -4478,14 +5236,14 @@ function S.draw_rows(p, rows, heads, cols)
         local r = S.row(holder, i)
         if is_uicomponent(r) then
             n = i
-            local rx, ry = hx, hy + (i - 1) * L.PITCH
+            local rx, ry = hx, hy + (i - 1) * S.P
             r:MoveTo(rx, ry)
-            sized(r, L.list[3] - L.SLIDER_W, L.PITCH)
+            sized(r, L.list[3] - L.SLIDER_W, S.P)
             -- every other row banded; the section row has its own band
             local band, sband = find_uicomponent(r, "band"), find_uicomponent(r, "section_band")
             if is_uicomponent(band) then
-                band:MoveTo(rx, ry)
-                band:SetVisible(i % 2 == 0 and not rc.section)
+                put(band, rx, ry, { 0, 0, L.list[3] - L.SLIDER_W, S.P })
+                band:SetVisible(i % 2 == 0 and not rc.section and (L.RAIL or not L.SKINNED))
             end
             if is_uicomponent(sband) then
                 sband:MoveTo(rx, ry)
@@ -4503,15 +5261,41 @@ function S.draw_rows(p, rows, heads, cols)
                     end
                 end
             end
+            -- A LINE ON ITS OWN takes the whole row: the engine shrinks text wider than its box, then cuts it with
+            -- "..." (seen in game 2026-12-23)
+            local lone = not (rc.section or rc.send or rc.supply or rc.choices or rc.policy or rc.lead or rc.price or rc.using)
+            for j = 2, #cols do lone = lone and (rc[j] or "") == "" end
             for j, col in ipairs(cols) do
                 local c = find_uicomponent(r, "c" .. j)
                 if is_uicomponent(c) then
                     -- a lead icon (the Workshop's price) puts the text after it
                     local dx = j == 1 and shift or (rc.lead and rc.lead[j] and L.ICON_PITCH) or 0
-                    c:MoveTo(rx + col[1] + dx, ry + S.px(4))
-                    sized(c, col[2] - dx, S.px(20))
+                    c:MoveTo(rx + col[1] + dx, ry + math.floor((S.P - S.px(20)) / 2))
+                    sized(c, (j == 1 and lone and L.list[3] - L.SLIDER_W - col[1] or col[2]) - dx, S.px(20))
                     align(c, col[3])
                     set(c, rc[j])
+                end
+            end
+            -- ROWS ARE POOLED: a cell this view has no column for still holds the last view's text
+            for j = #cols + 1, S.CELLS do set(find_uicomponent(r, "c" .. j), "") end
+            if L.SKINNED then
+                for part, box in pairs({ head = L.row_head, line = L.row_line }) do
+                    local c = find_uicomponent(r, part)
+                    put(c, rx, ry, box)
+                    set(c, rc[part])
+                end
+            end
+            -- HOW FULL A STORE IS (L.GAUGE): a bar under its number, red at the brim as the word Full is
+            local gauge, fill = L.GAUGE and find_uicomponent(r, "gauge"), L.GAUGE and find_uicomponent(r, "gauge_fill")
+            if is_uicomponent(gauge) and is_uicomponent(fill) then
+                local col, full = rc.gauge and cols[rc.gauge[1]], rc.gauge and rc.gauge[2] or 0
+                gauge:SetVisible(col ~= nil)
+                fill:SetVisible(col ~= nil and full > 0)
+                if col then
+                    local x, y = col[1] + col[2] - L.GAUGE_W, S.P - S.px(7)
+                    put(gauge, rx, ry, { x, y, L.GAUGE_W, L.GAUGE })
+                    put(fill, rx, ry, { x, y, math.max(1, math.floor(L.GAUGE_W * math.min(1, full))), L.GAUGE })
+                    fill:SetImagePath(full >= 1 and "ui/derpy_mr/fill_bad.png" or "ui/derpy_mr/fill_stock.png", 0)
                 end
             end
             draw_switches(r, rc, rx, ry, cols)
@@ -4528,11 +5312,11 @@ function S.draw_rows(p, rows, heads, cols)
                         -- the box alone, or the box and its good's icon as a centred pair
                         local wide = b.pay and (L.CHECK + L.PAY_GAP + L.icon[3]) or L.CHECK
                         local bx = rx + col[1] + math.floor((col[2] - wide) / 2)
-                        sw:MoveTo(bx, ry + math.floor((L.PITCH - L.CHECK) / 2))
+                        sw:MoveTo(bx, ry + math.floor((S.P - L.CHECK) / 2))
                         local ic = find_uicomponent(r, S.PAYIC .. sp.key)
                         if is_uicomponent(ic) then
                             if b.pay then
-                                ic:MoveTo(bx + L.CHECK + L.PAY_GAP, ry + math.floor((L.PITCH - L.icon[4]) / 2))
+                                ic:MoveTo(bx + L.CHECK + L.PAY_GAP, ry + math.floor((S.P - L.icon[4]) / 2))
                                 ic:SetImagePath(b.pay.icon, 0)
                                 ic:SetTooltipText(b.pay.tip, true)
                                 -- on: glowing while it pays, red (CA's "insufficient") when the
@@ -4556,7 +5340,7 @@ function S.draw_rows(p, rows, heads, cols)
                     if rc.policy or ch then
                         -- ROWS ARE POOLED: a width an edict row set stays on the row unless set every draw
                         sized(button, ch and L.EDICT_W or L.POLICY_W[j], L.send[2])
-                        button:MoveTo(rx + cols[j + 2][1], ry + math.floor((L.PITCH - L.send[2]) / 2))
+                        button:MoveTo(rx + cols[j + 2][1], ry + math.floor((S.P - L.send[2]) / 2))
                         label(button, ch and ch.label or ({ "-10", rc.route and "100" or S.T("Auto"), "+10" })[j])
                         button:SetTooltipText(ch and ch.tip or rc.tip, true)
                         S.set_off(button, ch ~= nil and ch.off)
@@ -4569,7 +5353,10 @@ function S.draw_rows(p, rows, heads, cols)
             if is_uicomponent(sb) then
                 sb:SetVisible(rc.send ~= nil)
                 if rc.send then
-                    sb:MoveTo(rx + cols[5][1], ry + math.floor((L.PITCH - L.send[2]) / 2))
+                    local size, x = rc.head and L.send_tall or L.send, cols[5][1]
+                    if L.SKINNED then x = L.list[3] - L.SLIDER_W - size[1] - S.px(8) end
+                    sized(sb, size[1], size[2])
+                    sb:MoveTo(rx + x, ry + math.floor((S.P - size[2]) / 2))
                     label(sb, rc.send.label or S.T("Send here"))
                     sb:SetTooltipText(rc.send.tip, true)
                     S.set_off(sb, rc.send.off)
@@ -4608,28 +5395,28 @@ function S.draw_rows(p, rows, heads, cols)
                 if is_uicomponent(n) then
                     n:SetVisible(pk ~= nil)
                     if pk then
-                        n:MoveTo(rx + cols[3][1] + (k - 1) * L.PRICE_PITCH + L.ICON_PITCH, ry + S.px(4))
+                        n:MoveTo(rx + cols[3][1] + (k - 1) * L.PRICE_PITCH + L.ICON_PITCH, ry + math.floor((S.P - S.px(20)) / 2))
                         set(n, pk.text)
                     end
                 end
             end
             -- a column line in each gap before a column that has a header; none on a section row
-            for j = 2, #cols do
+            for j = 2, S.CELLS do
                 local vl = find_uicomponent(r, "vline" .. j)
                 if is_uicomponent(vl) then
-                    vl:MoveTo(rx + S.line_x(cols, j), ry)
-                    vl:SetVisible((heads[j] or "") ~= "" and not rc.section)
+                    if cols[j] then vl:MoveTo(rx + S.line_x(cols, j), ry) end
+                    vl:SetVisible((heads[j] or "") ~= "" and not rc.section and not lone and not L.SKINNED)
                 end
             end
             local div = find_uicomponent(r, "divider")
-            if is_uicomponent(div) then div:MoveTo(rx, ry + L.PITCH - S.px(2)) end
+            if is_uicomponent(div) then div:MoveTo(rx, ry + S.P - S.px(2)) end
             -- A FOLDABLE SECTION'S ARROW, in the icon slot: drawn pointing down (open), turned
             -- clockwise by three quarters to point right (folded), as CA's lib_text_pointers turns its own
             local ar = find_uicomponent(r, "fold")
             if is_uicomponent(ar) then
                 ar:SetVisible(rc.fold ~= nil)
                 if rc.fold ~= nil then
-                    ar:MoveTo(rx + L.icon[1] + math.floor((L.icon[3] - L.FOLD) / 2), ry + math.floor((L.PITCH - L.FOLD) / 2))
+                    ar:MoveTo(rx + L.icon[1] + math.floor((L.icon[3] - L.FOLD) / 2), ry + math.floor((S.P - L.FOLD) / 2))
                     ar:SetImageRotation(0, rc.folded and math.pi * 3 / 2 or 0)
                 end
             end
@@ -4653,14 +5440,15 @@ S.MAP_CLIP = "derpy_mr_map_clip"
 function S.map_clip(p)
     local c = find_uicomponent(p, S.MAP_CLIP)
     if is_uicomponent(c) then return c end
-    pcall(function() p:CreateComponent(S.MAP_CLIP, S.PATH .. "derpy_mr_stores_mapart" .. S.SUFFIX) end)
+    pcall(function() p:CreateComponent(S.MAP_CLIP, S.PATH .. "derpy_mr_stores_mapart" .. S.SKIN .. S.SUFFIX) end)
     c = find_uicomponent(p, S.MAP_CLIP)
     return is_uicomponent(c) and c or nil
 end
 
--- EVERY SETTLEMENT NAMED, the province capitals first; a name that would overlap one already
--- placed is left off (its dot and tooltip stay), and one that would run past the map's right
--- edge goes on its dot's left, set against it.
+-- EVERY SETTLEMENT NAMED, the province capitals first, on its dot's right, else its left, under it or over it: the
+-- first of those clear of the names already placed, of every other dot and of every convoy. With none clear the name
+-- is left off (its dot and tooltip stay). A dot in view keeps its name in view. One out of view keeps its name on the
+-- side towards the view, as dragging the map moves the names without drawing them again.
 -- THE BOX IS THE NAME'S OWN WIDTH, measured in the label's font, so its left-aligned text ends
 -- where the box does on either side. Seen in game 2026-10-07: a name on its dot's left in a 160
 -- box with SetTextHAlign("right") still drew from the box's left edge, ~75px short of the dot.
@@ -4669,23 +5457,34 @@ function S.map_names(p, m, bx, by, shown)
     for _, d in ipairs(m.dots) do if d.cap then order[#order + 1] = d end end
     for _, d in ipairs(m.dots) do if not d.cap then order[#order + 1] = d end end
     local lh, taken = L.map_label[2], {}
+    local function mark(c, size)
+        size = size - S.px(4)
+        taken[#taken + 1] = { c.x - math.floor(size / 2), c.y - math.floor(size / 2), size, size, c }
+    end
+    for _, d in ipairs(m.dots) do mark(d, d.cap and L.MAP_CAP or L.MAP_DOT) end
+    for _, c in ipairs(m.carts) do mark(c, L.MAP_CART_SIZE) end
     local ruler = S.map_part(p, "label", 1)
     for _, d in ipairs(order) do
-        local gap = math.floor((d.cap and L.MAP_CAP or L.MAP_DOT) / 2) + S.px(4)
+        local half = math.floor((d.cap and L.MAP_CAP or L.MAP_DOT) / 2)
+        local gap = half + S.px(4)
         local ok, w = false, nil
         if ruler then ok, w = pcall(function() return ruler:WidthOfTextLine(d.name) end) end
         local tw = (ok and type(w) == "number" and w > 0) and math.ceil(w) or S.label_w(d.name)
-        local right = d.x + gap + tw <= L.map[3]
-        local tx, ly = right and d.x + gap or d.x - gap - tw, d.y - math.floor(lh / 2)
-        local free = true
-        for _, b in ipairs(taken) do
-            if tx < b[1] + b[3] and b[1] < tx + tw and ly < b[2] + lh and b[2] < ly + lh then
-                free = false
-                break
+        local side, mid = d.y - math.floor(lh / 2), d.x - math.floor(tw / 2)
+        local tx, ly
+        for k, at in ipairs({ { d.x + gap, side }, { d.x - gap - tw, side }, { mid, d.y + half }, { mid, d.y - half - lh } }) do
+            local free = at[1] >= math.min(0, d.x) and at[1] + tw <= math.max(L.map[3], d.x)
+                and (k < 3 or at[2] >= math.min(0, d.y) and at[2] + lh <= math.max(L.map[4], d.y))
+            for _, b in ipairs(taken) do
+                if b[5] ~= d and at[1] < b[1] + b[3] and b[1] < at[1] + tw and at[2] < b[2] + b[4] and b[2] < at[2] + lh then
+                    free = false
+                    break
+                end
             end
+            if free then tx, ly = at[1], at[2] break end
         end
-        if free then
-            taken[#taken + 1] = { tx, ly, tw }
+        if tx then
+            taken[#taken + 1] = { tx, ly, tw, lh }
             shown.label = shown.label + 1
             local lab = S.map_part(p, "label", shown.label)
             if lab then
@@ -4858,18 +5657,33 @@ function S.refresh()
     local ok, f = pcall(function() return cm:get_faction(cm:get_local_faction_name(true)) end)
     local realm = S.read_realm(ok and f or nil)
     local v = S.view_model(realm)
+    S.tiles = {}
+    if L.SKINNED then S.restyle(v) end
+    S.fit(v)
     S.data = v.rows
-    set(find_uicomponent(p, "sub_title"), v.title)
     local px, py = p:Position()
-    for j, col in ipairs(v.cols) do
-        local h = find_uicomponent(p, "hdr_" .. j)
-        put(h, px, py, { L.list[1] + col[1], L.head_y, col[2], S.px(22) })
-        align(h, col[3])
-        set(h, v.heads[j])
-        local hl = find_uicomponent(p, "hdr_line_" .. j)
+    if L.SKINNED then
+        put(find_uicomponent(p, "title_text"), px, py, S.focus and L.title_back or L.title)
+        put(find_uicomponent(p, "sub_title"), px, py, S.focus and L.sub_back or L.sub_title)
+        local top = L.RAIL and S.TAB_NAME[S.view] or S.T("Resource Vault")
+        set(find_uicomponent(p, "title_text"), S.focus and v.title or top)
+        set(find_uicomponent(p, "sub_title"), S.focus and (v.sub or top) or v.title)
+    else
+        set(find_uicomponent(p, "sub_title"), v.title)
+    end
+    local head_y = S.head_y
+    for j = 1, S.CELLS do
+        local col = v.cols[j]
+        local h, hl = find_uicomponent(p, "hdr_" .. j), find_uicomponent(p, "hdr_line_" .. j)
+        if col then
+            put(h, px, py, { L.list[1] + col[1], head_y, col[2], S.px(22) })
+            align(h, col[3])
+        end
+        set(h, col and v.heads[j] or "")
+        if is_uicomponent(h) then h:SetVisible(col ~= nil) end
         if is_uicomponent(hl) then
-            hl:MoveTo(px + L.list[1] + S.line_x(v.cols, j), py + L.head_y)
-            hl:SetVisible((v.heads[j] or "") ~= "")
+            if col then hl:MoveTo(px + L.list[1] + S.line_x(v.cols, j), py + head_y) end
+            hl:SetVisible(col ~= nil and (v.heads[j] or "") ~= "" and not L.SKINNED)
         end
     end
     -- THE TABLE'S BORDER round the header and the list, and a rule between them; none on the map
@@ -4879,16 +5693,18 @@ function S.refresh()
         b = { L.list[1] - F, bottom, L.list[3] + F * 2, F },
         l = { L.list[1] - F, top, F, bottom - top + F },
         r = { L.list[1] + L.list[3], top, F, bottom - top + F },
-        head = { L.list[1], L.list[2] - F - 1, L.list[3], F },
+        head = { L.list[1], S.top - F - 1, L.list[3] - (L.SKINNED and L.SLIDER_W or 0), F },
     }
     for k, box in pairs(edges) do
         local e = find_uicomponent(p, "derpy_mr_frame_" .. k)
         if is_uicomponent(e) then
             put(e, px, py, box)
-            e:SetVisible(v.map == nil)
+            e:SetVisible(v.map == nil and (not L.SKINNED or (k == "head" and S.top > head_y)))
         end
     end
     set(find_uicomponent(p, "hint_text"), v.hint or "")
+    local foot = find_uicomponent(p, "derpy_mr_foot")
+    if is_uicomponent(foot) then foot:SetVisible(v.hint ~= nil) end
     -- THE ACTIONS on the bottom line: orders in slots 2-4 on the Resources tab, Sell in slot 4
     -- on a resource's drill-down
     S.act = { orders = {}, sell = v.sell }
@@ -4928,12 +5744,14 @@ function S.refresh()
     end
     local back = find_uicomponent(p, S.BACK)
     if is_uicomponent(back) then back:SetVisible(S.focus ~= nil) end
+    if L.RAIL then S.light_tabs(p, px, py) end
     for view, name in pairs(S.TAB) do
         local t = find_uicomponent(p, name)
-        if is_uicomponent(t) then
-            local art = S.TAB_ART[view == S.view]
+        if is_uicomponent(t) and not L.RAIL then
+            local d = S.DESIGNS[S.DESIGN]
+            local art = d.tab[view == S.view]
             t:SetImagePath(art[1], 0)
-            t:SetImagePath(art[2], 1)
+            t:SetImagePath(art[2], d.hot)      -- the hover state's first picture: a tab with an icon has two a state
         end
     end
     local empty = find_uicomponent(p, "empty_text")
@@ -4943,17 +5761,183 @@ function S.refresh()
         put(empty, px, py, v.cards and L.escort_line or L.empty)   -- over an escort's cards, not on them
     end
     -- THE HOLDER STARTS AT THE TOP; a kept list's poll puts it back where the bar is.
-    put(find_uicomponent(p, "rows_holder"), px, py, L.list)
+    put(find_uicomponent(p, "rows_holder"), px, py, { L.list[1], S.top, L.list[3], L.list[4] })
     -- AS TALL AS WHAT IT HOLDS (docs/CUSTOM_UI.md, drawn whole, step 5): a row outside its
     -- parent's box is not known to take clicks or the wheel.
     local holder = find_uicomponent(p, "rows_holder")
-    if is_uicomponent(holder) then sized(holder, L.list[3], math.max(S.rows_shown(), #v.rows) * L.PITCH) end
+    if is_uicomponent(holder) then sized(holder, L.list[3], math.max(S.rows_shown(), #v.rows) * S.P) end
     -- NO LIST ON THE MAP: an empty one still covers the map's box and, made after it, takes the grab
     if v.map then S.drop_list(p) else S.ensure_list(p, #v.rows) end
     S.draw_rows(p, v.rows, v.heads, v.cols)
     S.draw_chart(p, v.chart)
     S.draw_map(p, v.map)
     S.draw_cards(p, v.cards)
+    S.draw_tiles(p)
+end
+
+-- ---- THE LATER DESIGNS: a view's cards and two-line rows ------------------------------------
+-- The view model above stays the one source of what is shown and what a button does. This moves the three edicts
+-- and the Trade tab's figures off the table and onto cards, and words an army's rows as a name and a sentence.
+function S.restyle(v)
+    local rows = {}
+    if v.army then return S.restyle_army(v) end
+    if S.view == "goods" and not S.focus then
+        for _, rc in ipairs(v.rows) do
+            if rc.edict then
+                rc.kind, rc.big, rc.side = "edict", rc[1], S.section(rc[2])
+                S.tiles[#S.tiles + 1] = rc
+            elseif not rc.section then
+                rows[#rows + 1] = rc
+            end
+        end
+        v.rows = rows
+    elseif S.view == "trade" and not S.focus then
+        for _, rc in ipairs(v.rows) do
+            if rc.stem or rc.section or #S.tiles >= L.TILES then
+                rows[#rows + 1] = rc
+            else
+                -- the figure is worded for the middle of a table row: on its own line it starts with a capital
+                rc.kind, rc.head, rc.line = "chip", S.section(rc[1]), (string.gsub(rc[5] ~= "" and rc[5] or rc[2], "^%l", string.upper))
+                S.tiles[#S.tiles + 1] = rc
+            end
+        end
+        v.rows = rows
+    end
+    for _, rc in ipairs(v.rows) do       -- a section's name reads at full strength on the red band
+        if rc.section then rc[1] = string.gsub(rc[1], "%[%[/?col[^%]]*%]%]", "") end
+    end
+end
+
+S.FED = { home = "home", supplied = "good", stretched = "low", cut = "bad" }
+function S.restyle_army(v)
+    local a, tall = v.army, {}
+    local left = a.need > 0 and math.floor(a.held / a.need) or 0
+    v.tall, v.title, v.heads = true, S.T("{1}: provisions", a.name), { "", "", "", "", "" }
+    v.sub = S.T("It eats {1}{2} a turn.", S.num(a.need), a.need == 1 and S.T(" provision") or S.T(" provisions"))
+    if a.here then v.sub = S.T("Standing in {1}. {2}", a.here, v.sub) end
+    local note = a.note
+    local road = note and S.SUPPLY_STATE[note.state]
+    if road then
+        local from = note.source and S.place(note.source) or ""
+        local line = S.T("In your own lands")
+        if note.state == "cut" then line = S.T("Upkeep +{1}%", S.num(note.upkeep or 0))
+        elseif note.state ~= "home" then line = S.T("From {1}, upkeep +{2}%", from, S.num(note.upkeep or 0)) end
+        S.tiles[#S.tiles + 1] = { kind = "card", head = S.section(S.T("Supply")), dot = "ui/derpy_mr/dot_" .. S.FED[note.state] .. ".png",
+                                  big = road, line = line, tip = S.supply_text(note) }
+    end
+    S.tiles[#S.tiles + 1] = { kind = "card", head = S.section(S.T("Food carried")), big = S.num(a.held) .. " / " .. S.num(a.cap),
+                              bar = a.cap > 0 and math.min(1, a.held / a.cap) or 0, line = S.T("{1} left", turns(left)), tip = v.rows[1].tip,
+                              fill = "ui/derpy_mr/fill_" .. (left >= 3 and "good" or (left > 0 and "low" or "bad")) .. ".png" }
+    if a.carts then
+        local source = note and note.cart_source and S.place(note.cart_source)
+        S.tiles[#S.tiles + 1] = { kind = "card", head = S.section(S.T("Supply cart")), icon = L.MAP_CART,
+                                  big = a.due and S.T("On its way") or (a.why and S.T("None") or S.T("Ready")),
+                                  line = a.due and S.T("Arrives on turn {1}", tostring(a.due)) or (source and S.T("From {1}", source)) or "" }
+    end
+    local empty = a.spare and a.spare <= 0
+    local function first(s) return (string.gsub(string.match(s, "^[^\n]*"), "%.$", "")) end
+    local lines = {
+        auto = a.auto and S.T("It refills to 5 turns of provisions after eating") or S.T("Paused"),
+        load = a.mobile and S.T("Two meals of rations at most, for {1} gold", S.num(a.price)) or (a.here and (a.full and first(S.ARMY_FULL) or empty
+            and S.T("[[col:red]]{1} has no food to spare[[/col]]", a.here) or S.T("Fills the army to 10 turns of provisions from {1}", a.here)))
+            or S.T("This army cannot load here"),
+        send = a.why and first(a.why) or (note and S.T("From {1} in {2}", S.place(note.cart_source), turns(note.cart_turns))) or "",
+        unload = a.here and S.T("Puts the provisions back into {1} and pauses the refill", a.here) or S.T("Only in one of your settlements"),
+    }
+    for _, rc in ipairs(v.rows) do
+        local line = rc.provisions and lines[rc.provisions]
+        if rc.provisions then
+            tall[#tall + 1] = { head = rc[1], line = line, tip = rc.tip, provisions = rc.provisions, army = rc.army, send = rc.send }
+        elseif rc[1] == S.T("Missed meals") then
+            tall[#tall + 1] = { head = rc[1], line = a.short > 0 and S.T("[[col:red]]{1} in a row[[/col]]", S.num(a.short)) or S.T("None"), tip = rc.tip }
+        elseif rc.land then
+            tall[#tall + 1] = { head = rc[1], line = rc[2], tip = rc.tip }
+        end
+    end
+    for _, rc in ipairs(tall) do
+        if not string.match(rc.line, "%[%[") then rc.line = S.section(rc.line) end
+        for j = 1, S.CELLS do rc[j] = "" end
+    end
+    v.rows = tall
+end
+
+-- A CARD: the parts its kind's layout names, each placed and filled from the field of the same name; the rest hidden.
+function S.draw_tiles(p)
+    local px, py = p:Position()
+    for i = 1, L.TILES or 0 do
+        local c, t = find_uicomponent(p, S.TILE .. i), S.tiles[i]
+        if is_uicomponent(c) then
+            c:SetVisible(t ~= nil)
+            if t then
+                local T = L.TILE[t.kind]
+                local x = px + L.tiles[1] + ((i - 1) % 3) * (L.TILE_W + L.TILE_GAP)
+                local y = py + L.tiles[2] + math.floor((i - 1) / 3) * (T.h + L.TILE_GAP)
+                c:MoveTo(x, y)
+                sized(c, L.TILE_W, T.h)
+                c:SetTooltipText(t.tip or "", true)
+                local iconed = t.dot or t.icon
+                for _, part in ipairs({ "head", "big", "line", "side" }) do
+                    local e, box = find_uicomponent(c, "t_" .. part), T[part]
+                    if part == "big" and iconed then box = T.big_in or box end
+                    if is_uicomponent(e) then
+                        e:SetVisible(box ~= nil and t[part] ~= nil)
+                        if box and t[part] then
+                            put(e, x, y, box)
+                            align(e, part == "side" and "right" or "left")
+                            set(e, t[part])
+                        end
+                    end
+                end
+                for _, part in ipairs({ "dot", "icon" }) do
+                    local e = find_uicomponent(c, "t_" .. part)
+                    if is_uicomponent(e) then
+                        e:SetVisible(T[part] ~= nil and t[part] ~= nil)
+                        if T[part] and t[part] then
+                            put(e, x, y, T[part])
+                            e:SetImagePath(t[part], 0)
+                        end
+                    end
+                end
+                local bar, fill = find_uicomponent(c, "t_bar"), find_uicomponent(c, "t_fill")
+                if is_uicomponent(bar) then
+                    bar:SetVisible(t.bar ~= nil)
+                    if t.bar then put(bar, x, y, T.bar) end
+                end
+                if is_uicomponent(fill) then
+                    fill:SetVisible(t.bar ~= nil and t.bar > 0)
+                    if t.bar and t.bar > 0 then
+                        put(fill, x, y, { T.bar[1], T.bar[2], math.max(1, math.floor(T.bar[3] * t.bar)), T.bar[4] })
+                        fill:SetImagePath(t.fill, 0)
+                    end
+                end
+                for j, action in ipairs({ "minus", "auto", "plus" }) do
+                    local b, ch = find_uicomponent(c, S.POLICY .. action), t.choices and t.choices[j]
+                    if is_uicomponent(b) then
+                        b:SetVisible(ch ~= nil)
+                        if ch then
+                            put(b, x, y, { T.choice[1] + (j - 1) * T.pitch, T.choice[2], T.choice[3], T.choice[4] })
+                            label(b, ch.label)
+                            b:SetTooltipText(ch.tip, true)
+                            S.set_off(b, ch.off)
+                            local art = S.DESIGNS[S.DESIGN].tab[ch.on == true]
+                            b:SetImagePath(art[1], 0)
+                            b:SetImagePath(art[2], 1)
+                        end
+                    end
+                end
+                local sb = find_uicomponent(c, S.SEND)
+                if is_uicomponent(sb) then
+                    sb:SetVisible(t.send ~= nil)
+                    if t.send then
+                        put(sb, x, y, T.send)
+                        label(sb, t.send.label)
+                        sb:SetTooltipText(t.send.tip, true)
+                        S.set_off(sb, t.send.off)
+                    end
+                end
+            end
+        end
+    end
 end
 
 -- THE ESCORT'S CARDS in one row, CARD_GAP apart as CA's army strip; the ones past it go hidden.
@@ -4984,7 +5968,8 @@ end
 function S.show(on, focus)
     if on then
         local sw, sh = core:get_screen_resolution()
-        S.use_size(S.pick_size(S.want_size(), sw, sh, S.scale_for(sw, sh)))
+        local design = S.want_design()
+        S.use_size(S.pick_size(S.want_size(), sw, sh, S.scale_for(sw, sh), design), design)
     end
     local p = S.panel()
     if not is_uicomponent(p) then p = S.build() end
@@ -5029,12 +6014,19 @@ function S.is_mine(name)
         or string.sub(name, 1, #S.POLICY) == S.POLICY or name == S.SEND or name == S.SELL or name == S.ZOOM_IN or name == S.ZOOM_OUT)
 end
 
--- A SWITCH NAMES NO GOOD: its row does, so the row is read off the clicked component's parent.
+-- A SWITCH NAMES NO GOOD: its row does, so the row is read off the clicked component's parent, and a
+-- button on a card reads its card the same way.
+function S.data_of(component)
+    local id = UIComponent(UIComponent(component):Parent()):Id() or ""
+    local i = tonumber(string.match(id, "^derpy_mr_row_(%d+)$"))
+    if i then return S.data[i] end
+    i = tonumber(string.match(id, "^derpy_mr_tile_(%d+)$"))
+    return i and S.tiles[i]
+end
+
 function S.click_switch(dir, component)
     if not component then return end
-    local row = UIComponent(UIComponent(component):Parent())
-    local i = tonumber(string.match(row:Id() or "", "^derpy_mr_row_(%d+)$"))
-    local rc = i and S.data[i]
+    local rc = S.data_of(component)
     if rc and rc.capital and rc.supply and rc.supply[dir] then return S.request("supply", rc.capital, dir) end
     local send = S.flows("send")
     if not (rc and rc.stem and send) then return end
@@ -5061,9 +6053,7 @@ end
 -- Send here names no resource: its row does, read off the clicked component's parent.
 function S.click_send(component)
     if not component then return end
-    local row = UIComponent(UIComponent(component):Parent())
-    local i = tonumber(string.match(row:Id() or "", "^derpy_mr_row_(%d+)$"))
-    local rc = i and S.data[i]
+    local rc = S.data_of(component)
     if rc and rc.route_request and rc.send and not rc.send.off then return S.request(unpack(rc.route_request)) end
     if rc and rc.send and rc.send.look then return S.look_at(rc.send.look[1], rc.send.look[2]) end
     -- the state wanted, never a toggle; and a click within half a second of the last one is the second half of a double
@@ -5107,9 +6097,7 @@ end
 
 function S.click_policy(action, component)
     if not component then return end
-    local row = UIComponent(UIComponent(component):Parent())
-    local i = tonumber(string.match(row:Id() or "", "^derpy_mr_row_(%d+)$"))
-    local rc = i and S.data[i]
+    local rc = S.data_of(component)
     -- AN EDICT ROW: the button's place names its option; the one in force and a waiting edict do nothing
     local ch = rc and rc.choices and rc.choices[({ minus = 1, auto = 2, plus = 3 })[action]]
     if ch then

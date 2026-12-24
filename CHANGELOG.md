@@ -1,10 +1,30 @@
 # Changelog
 
+## 2026-12-24
+
+- The Resource Vault has a new look, with tabs down the left side and bars that show how full each store is.
+- Two other looks are in MCT under Panel design: the original, and one based on Louie04k's submod.
+- The Settlements tab now shows how much food an army could take from each settlement.
+- Fixed a possible crash when you open a settlement in the Vault with a large empire.
+- Settlement pages open faster in large empires.
+- Settlement names on the Vault's map no longer cover other settlements and convoys.
+- Starving armies now lose their cheapest units first.
+- Trade carts keep their resource icon until they arrive.
+- Load is greyed out when there is no food to load.
+- The Resources tab now says when nothing is stored.
+- Fixed the Vault button hiding behind the minimap frame on small screens.
+- Fixed long text being cut off in the Vault.
+- MCT tooltips now name the right setting for turning off army food.
+
 ## 2026-12-16
 
 - Fighting road bandits now starts a battle for Nagash, the Beastmen and the daemon factions of Khorne, Nurgle, Slaanesh and Tzeentch.
 - Trade shipments from these factions now travel with an escort, so raiders have to fight it.
 - Road bandits on their land are now their own race instead of Ogres.
+
+## 2026-12-09
+
+- The settlement label file is rebuilt for game patch 9.0.6.
 
 ## 2026-12-06
 

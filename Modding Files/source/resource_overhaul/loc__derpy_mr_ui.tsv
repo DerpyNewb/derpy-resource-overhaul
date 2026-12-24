@@ -233,10 +233,12 @@ derpy_mr_ui_3f05d6f388	Using	false
 derpy_mr_ui_ddcf50c292	Resources	false
 derpy_mr_ui_48e74aa3fb	Fullest store	false
 derpy_mr_ui_2297eadc63	Click a settlement to see its stores.	false
+derpy_mr_ui_a928b3229d	Food to spare	false
 derpy_mr_ui_c1144d49ac	Using: {1}	false
 derpy_mr_ui_687ed8c8c3	It eats {1}{2} a turn, {3} for each settlement level.	false
 derpy_mr_ui_5778290e8e	 provision	false
 derpy_mr_ui_618357a20a	 provisions	false
+derpy_mr_ui_983f60ba23	It can spare {1} provisions for an army.\nIt keeps {2} turns of the food it eats and uses.	false
 derpy_mr_ui_1b770fb1d6	 control	false
 derpy_mr_ui_88dd130532	 growth	false
 derpy_mr_ui_10e4f7333e	% cost	false
@@ -281,6 +283,7 @@ derpy_mr_ui_565c5dd864	Escort of {1} {2}, {3} to {4}	false
 derpy_mr_ui_50dac4a4c9	An army eats 1 provision a turn for every 4 units and refills in your own settlements.	false
 derpy_mr_ui_a39ed3b43e	On Auto the army refills to 5 turns of provisions after eating.\nIt carries at most 10 turns.\nAt sea away from your ports, or with no settlements, it buys up to two meals of rations each turn instead.	false
 derpy_mr_ui_505892cc96	Buy up to two meals of rations once a turn at 10 gold each.	false
+derpy_mr_ui_8b9f43b33b	This army already carries all the food it can.	false
 derpy_mr_ui_695657aa45	After two missed meals the army moves 5% slower.\nAfter three it moves and recovers 10% slower.\nOne full meal ends this.	false
 derpy_mr_ui_59c101d305	After two missed meals the army's units lose 5% of their strength each turn.\nAfter three they lose 10% and regain none.\nAfter five, one unit deserts each turn.\nOne full meal ends this.	false
 derpy_mr_ui_b744007f56	At home	false
@@ -425,14 +428,14 @@ derpy_mr_ui_0fed18d53f	{1}Click to choose a settlement.	false
 derpy_mr_ui_961f2247a2	Choose	false
 derpy_mr_ui_92c6b02e01	Choose the settlement to build it in.	false
 derpy_mr_ui_da02954a34	{1} from {2} to {3}.\nIt arrives on turn {4}.\nClick to fly there.	false
-derpy_mr_ui_c1ca40ce29	Convoy	false
-derpy_mr_ui_e7b28cadea	Resource Vault	false
 derpy_mr_ui_a0ddecb224	Settlements	false
 derpy_mr_ui_5f390d80b2	Trade	false
 derpy_mr_ui_471cc3b690	Spending	false
 derpy_mr_ui_46f3ea056c	Map	false
 derpy_mr_ui_8e5d9dbc85	Workshop	false
 derpy_mr_ui_756d97bb25	Production	false
+derpy_mr_ui_c1ca40ce29	Convoy	false
+derpy_mr_ui_e7b28cadea	Resource Vault	false
 derpy_mr_ui_0557fa923d	Back	false
 derpy_mr_ui_57e3c3573c	Edicts	false
 derpy_mr_ui_09937ef678	Wait {1}	false
@@ -448,6 +451,27 @@ derpy_mr_ui_063a328164	As far as it goes.	false
 derpy_mr_ui_b73ed59ec2	{1}{2}\nClick to fly there.	false
 derpy_mr_ui_32343d79e8	 (province capital)	false
 derpy_mr_ui_cb2640295a	Sell surplus	false
+derpy_mr_ui_ab75f49bb9	It eats {1}{2} a turn.	false
+derpy_mr_ui_cf560daba3	Standing in {1}. {2}	false
+derpy_mr_ui_5237a17a54	In your own lands	false
+derpy_mr_ui_bf4388d89b	Upkeep +{1}%	false
+derpy_mr_ui_1b1ba64320	From {1}, upkeep +{2}%	false
+derpy_mr_ui_4288e091a8	Supply	false
+derpy_mr_ui_8998f1b123	Food carried	false
+derpy_mr_ui_9535c92996	{1} left	false
+derpy_mr_ui_6c8e8b5b7f	On its way	false
+derpy_mr_ui_6adf97f83a	None	false
+derpy_mr_ui_5f3a113b22	Arrives on turn {1}	false
+derpy_mr_ui_88616ab9f3	From {1}	false
+derpy_mr_ui_5d809fb781	It refills to 5 turns of provisions after eating	false
+derpy_mr_ui_67ebe768dd	Two meals of rations at most, for {1} gold	false
+derpy_mr_ui_77b4846474	[[col:red]]{1} has no food to spare[[/col]]	false
+derpy_mr_ui_03643b4eb2	Fills the army to 10 turns of provisions from {1}	false
+derpy_mr_ui_1adfb0326b	This army cannot load here	false
+derpy_mr_ui_b4cdea09db	From {1} in {2}	false
+derpy_mr_ui_3a64de838c	Puts the provisions back into {1} and pauses the refill	false
+derpy_mr_ui_236ab1ddd8	Only in one of your settlements	false
+derpy_mr_ui_416293f506	[[col:red]]{1} in a row[[/col]]	false
 derpy_mr_ui_92f2e11c8e	Provisions\nArmy provisions are switched off in this campaign.	false
 derpy_mr_ui_9eba32e8c5	Provisions\nThis army eats {1} a turn and carries {2} of {3}.\n{4}{5}\n{6}	false
 derpy_mr_ui_4f03ad1d6f	and {1} more	false
@@ -845,9 +869,9 @@ mct_derpy_more_resources_land_events_text	Strong magic holds them	false
 mct_derpy_more_resources_land_events_tooltip	Strong or Tempestuous Winds of Magic keep daemons and the undead from fading. A Storm of Magic keeps all of these units from fading, spirits and Tomb Kings units included. The Chaos Invasion keeps daemons from fading, and Nagash's return keeps the undead and Tomb Kings units from fading. Off: only their own land helps them. You can change this during a campaign. The change applies from your next turn.	false
 mct_derpy_more_resources_army_supply_section_text	Army supply	false
 mct_derpy_more_resources_vanilla_supply_lines_text	Vanilla supply lines	false
-mct_derpy_more_resources_vanilla_supply_lines_tooltip	Ticked: the game's own supply lines stay. Each army after your first makes every army cost more upkeep. This mod's roads still carry food to your armies but add no upkeep. Unticked: this mod's supply lines replace them. Races whose armies carry no food keep the game's own rule. So does every race when Army provisions or Army supply lines is off. You can change this during a campaign. In multiplayer it is always unticked.	false
+mct_derpy_more_resources_vanilla_supply_lines_tooltip	Ticked: the game's own supply lines stay. Each army after your first makes every army cost more upkeep. This mod's roads still carry food to your armies but add no upkeep. Unticked: this mod's supply lines replace them. Races whose armies carry no food keep the game's own rule. So does every race when Carried army provisions or Army supply lines is off. You can change this during a campaign. In multiplayer it is always unticked.	false
 mct_derpy_more_resources_supply_lines_text	Army supply lines	false
-mct_derpy_more_resources_supply_lines_tooltip	Each of your armies draws supplies from one of your settlements along a road. The further the road, the more it costs to keep the carts moving. A cut road brings no supplies, and foraging and buying from the locals costs the most. Armies in your own settled land need no road. Land you took in the last few turns feeds no army yet. Turns to settle new land sets how many. With Army provisions off or Vanilla supply lines ticked, the roads add no upkeep.	false
+mct_derpy_more_resources_supply_lines_tooltip	Each of your armies draws supplies from one of your settlements along a road. The further the road, the more it costs to keep the carts moving. A cut road brings no supplies, and foraging and buying from the locals costs the most. Armies in your own settled land need no road. Land you took in the last few turns feeds no army yet. Turns to settle new land sets how many. With Carried army provisions off or Vanilla supply lines ticked, the roads add no upkeep.	false
 mct_derpy_more_resources_supply_reach_text	Supply reach in turns	false
 mct_derpy_more_resources_supply_reach_tooltip	How far an army can be from one of your settlements and still be supplied, in turns of travel. Past half of that the road is stretched. Further away the road is cut.	false
 mct_derpy_more_resources_settle_turns_text	Turns to settle new land	false
@@ -882,6 +906,8 @@ mct_derpy_more_resources_route_colours_tooltip	The four colours of the trade rou
 mct_derpy_more_resources_display_section_text	Display	false
 mct_derpy_more_resources_ui_size_text	Panel size	false
 mct_derpy_more_resources_ui_size_tooltip	Sets the size of the Resource Vault and its text. The new size shows the next time you open the Vault. On a screen larger than 1080p the Vault grows to fit and some sizes look the same.	false
+mct_derpy_more_resources_panel_design_text	Panel design	false
+mct_derpy_more_resources_panel_design_tooltip	Sets how the Resource Vault looks. The new look shows the next time you open the Vault.	false
 mct_derpy_more_resources_route_size_small_text	Small	false
 mct_derpy_more_resources_route_size_small_tooltip	Thinner, shorter dashes.	false
 mct_derpy_more_resources_route_size_normal_text	Normal	false
@@ -902,3 +928,9 @@ mct_derpy_more_resources_ui_size_medium_text	Medium	false
 mct_derpy_more_resources_ui_size_medium_tooltip	The standard size.	false
 mct_derpy_more_resources_ui_size_large_text	Large	false
 mct_derpy_more_resources_ui_size_large_tooltip	A third larger than Medium.	false
+mct_derpy_more_resources_panel_design_rail_text	Side tabs	false
+mct_derpy_more_resources_panel_design_rail_tooltip	The tabs run down the left side, and a bar shows how full each store is.	false
+mct_derpy_more_resources_panel_design_louie_text	Louie04k	false
+mct_derpy_more_resources_panel_design_louie_tooltip	Picture tabs, cards and larger buttons. The layout is based on Louie04k's Resource Vault submod.	false
+mct_derpy_more_resources_panel_design_classic_text	Original	false
+mct_derpy_more_resources_panel_design_classic_tooltip	One table on each tab.	false
